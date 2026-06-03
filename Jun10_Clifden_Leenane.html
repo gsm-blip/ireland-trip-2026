@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3 – Clifden to Leenane</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #f4f0eb; color: #2c2c2c; }
+
+  .hero {
+    background: linear-gradient(135deg, #1a3a4a 0%, #2d5a4a 50%, #1a3a4a 100%);
+    color: white; padding: 40px 32px 32px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Killary_Harbour_-_geograph.org.uk_-_1432681.jpg/1280px-Killary_Harbour_-_geograph.org.uk_-_1432681.jpg') center/cover no-repeat;
+    opacity: 0.25;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero h1 { font-size: 2.2em; font-weight: normal; letter-spacing: 1px; margin-bottom: 6px; }
+  .hero .subtitle { font-size: 1.1em; opacity: 0.85; margin-bottom: 20px; font-style: italic; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stat { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 10px 16px; min-width: 110px; }
+  .stat .label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; }
+  .stat .value { font-size: 1.2em; font-weight: bold; margin-top: 2px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+
+  .map-section { margin: 28px 0 0; }
+  .map-section h2, .elev-section h2, .section-header h2 {
+    font-size: 1.1em; text-transform: uppercase; letter-spacing: 2px; color: #555;
+    margin-bottom: 10px; border-bottom: 2px solid #2d5a4a; padding-bottom: 6px;
+  }
+  .map-wrap { border-radius: 10px; overflow: hidden; border: 2px solid #ccc; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+  .map-wrap iframe { display: block; width: 100%; height: 380px; border: none; }
+  .map-caption { font-size: 0.82em; color: #666; margin-top: 6px; font-style: italic; }
+  .map-link { display: inline-block; margin-top: 8px; background: #2d5a4a; color: white; padding: 7px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85em; font-family: sans-serif; }
+  .map-link:hover { background: #1a3a4a; }
+
+  .elev-section { margin: 28px 0 0; }
+  .elev-container { background: white; border-radius: 10px; padding: 20px; border: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  canvas { width: 100% !important; }
+
+  .section-header { margin: 36px 0 0; }
+
+  /* Route verification box */
+  .verify-box {
+    background: #fff8e1; border: 1px solid #ffe082; border-left: 5px solid #f9a825;
+    border-radius: 8px; padding: 14px 18px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.88em; line-height: 1.65; color: #333;
+  }
+  .verify-box h4 { color: #7a4800; margin-bottom: 6px; font-size: 0.95em; }
+  .verify-box .ok { color: #2e7d32; font-weight: bold; }
+  .verify-box .flag { color: #c0392b; font-weight: bold; }
+
+  .poi {
+    background: white; border-radius: 10px; margin: 18px 0;
+    border: 1px solid #ddd; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .poi-photo { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .poi-body { padding: 18px 20px; }
+  .poi-km { font-family: sans-serif; font-size: 0.75em; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #2d5a4a; margin-bottom: 4px; }
+  .poi-title { font-size: 1.35em; color: #1a3a4a; margin-bottom: 10px; }
+  .poi-text { line-height: 1.7; font-size: 0.95em; color: #333; }
+  .poi-text p { margin-bottom: 10px; }
+  .poi-text p:last-child { margin-bottom: 0; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .badge { font-family: sans-serif; font-size: 0.72em; padding: 3px 10px; border-radius: 12px; font-weight: 600; letter-spacing: 0.3px; }
+  .badge-elev { background: #e8f4e8; color: #2a6a2a; border: 1px solid #b0d8b0; }
+  .badge-road { background: #fff3e0; color: #7a4800; border: 1px solid #f0c070; }
+  .badge-traffic.low { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .badge-traffic.moderate { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; }
+  .badge-traffic.busy { background: #fce4ec; color: #880e4f; border: 1px solid #f48fb1; }
+
+  .food-card {
+    background: #fffbf0; border: 1px solid #e8d89a; border-left: 4px solid #e6a817;
+    border-radius: 8px; padding: 14px 18px; margin: 10px 0;
+    font-size: 0.93em; line-height: 1.65;
+  }
+  .food-card h4 { font-family: sans-serif; color: #7a4800; margin-bottom: 6px; font-size: 0.95em; }
+  .food-card p { color: #444; margin-bottom: 6px; }
+  .food-card p:last-child { margin-bottom: 0; }
+  .bathroom-note { display: inline-block; background: #e3f2fd; color: #0d47a1; border-radius: 10px; padding: 2px 10px; font-family: sans-serif; font-size: 0.78em; margin-left: 6px; }
+
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+  .tip-card { background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #ddd; font-size: 0.9em; line-height: 1.6; }
+  .tip-card h4 { font-family: sans-serif; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; color: #2d5a4a; margin-bottom: 6px; }
+  .tip-card p { color: #444; }
+
+  .photo-link { display: inline-block; margin-top: 10px; font-family: sans-serif; font-size: 0.8em; color: #2d5a4a; text-decoration: none; border: 1px solid #2d5a4a; padding: 4px 12px; border-radius: 12px; }
+  .photo-link:hover { background: #2d5a4a; color: white; }
+
+  .highlight-box {
+    background: #e8f4ee; border: 1px solid #a0c8b0; border-left: 4px solid #2d5a4a;
+    border-radius: 8px; padding: 12px 16px; margin-top: 12px;
+    font-family: sans-serif; font-size: 0.88em; color: #1a3a4a; line-height: 1.6;
+  }
+
+  .poi-turns { border-top: 1px solid #eee; margin-top: 14px; padding-top: 10px; }
+  .poi-turn-row { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; font-family: sans-serif; font-size: 0.84em; border-bottom: 1px dotted #eee; }
+  .poi-turn-mi { font-weight: bold; color: #888; min-width: 50px; white-space: nowrap; padding-top: 1px; }
+  .poi-turn-action { font-weight: 800; min-width: 130px; white-space: nowrap; padding-top: 1px; }
+  .poi-turn-action.red { color: #c0392b; }
+  .poi-turn-action.grey { color: #888; }
+  .poi-turn-text { color: #444; flex: 1; line-height: 1.45; }
+  .poi-turn-warn { color: #c0392b; font-weight: 600; }
+  .cluster-label { display: inline-block; background: #c0392b; color: white; font-size: 0.75em; font-weight: bold; padding: 2px 8px; border-radius: 3px; margin: 6px 0 4px; font-family: sans-serif; letter-spacing: 0.3px; }
+
+  footer { text-align: center; font-family: sans-serif; font-size: 0.78em; color: #888; padding: 20px; border-top: 1px solid #ddd; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.6em; }
+    .stats-row { gap: 8px; }
+    .stat { min-width: 90px; padding: 8px 12px; }
+  }
+  @media print {
+    .map-wrap iframe { height: 280px; }
+    .poi { break-inside: avoid; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="subtitle">Wild Atlantic Way · Day 3 · Wednesday 10 June 2026</div>
+    <h1>Clifden → Leenane</h1>
+    <div class="stats-row">
+      <div class="stat"><div class="label">Distance</div><div class="value">33.5 mi</div></div>
+      <div class="stat"><div class="label">Difficulty</div><div class="value">Moderate</div></div>
+      <div class="stat"><div class="label">Est. Time</div><div class="value">~5 hrs</div></div>
+      <div class="stat"><div class="label">Total Ascent</div><div class="value">1,086 ft</div></div>
+      <div class="stat"><div class="label">Total Descent</div><div class="value">1,056 ft</div></div>
+      <div class="stat"><div class="label">Max Elevation</div><div class="value">250 ft</div></div>
+      <div class="stat"><div class="label">Overnight</div><div class="value">Leenane Hotel</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- MAP -->
+  <div class="map-section">
+    <h2>Route Map</h2>
+    <div class="map-wrap">
+      <iframe
+        src="https://www.openstreetmap.org/export/embed.html?bbox=-10.12%2C53.45%2C-9.52%2C53.67&amp;layer=cyclosm&amp;marker=53.488%2C-10.023"
+        title="Clifden to Leenane cycling route">
+      </iframe>
+    </div>
+    <p class="map-caption">Cycling layer (CyclOSM) — route runs Clifden → coast → Cleggan → Letterfrack → Tullycross → Killary Fjord → Leenane. Use the link below for turn-by-turn navigation.</p>
+    <a class="map-link" href="https://www.google.com/maps/dir/Clifden,+Co.+Galway,+Ireland/Claddaghduff,+Ireland/Cleggan,+Ireland/Letterfrack,+Ireland/Tullycross,+Ireland/Leenane+Hotel,+Leenane,+Co.+Galway,+Ireland" target="_blank">↗ Open full route in Google Maps</a>
+  </div>
+
+  <!-- ROUTE VERIFICATION -->
+  <div class="verify-box">
+    <h4>✅ Route Verification — Checked Against Macs Adventure Turn-By-Turn Directions</h4>
+    <p><span class="ok">✓ All waypoints confirmed:</span> Start at Market St monument (mi 0) → Omey Island sign (mi 2.4) → Cleggan (mi 9.3) → Cofahoor Lough shores (mi 8.5) → Lough Ballynakil (mi 13.3) → Letterfrack Pier (mi 16.8), turn at mi 17.6 → Tullycross church (mi 20.4, two thatched cottages) → Lough Muck (mi 25.8) → Lough Fee (mi 26.2) → rejoin main road (mi 29.2) → Killary lookout (mi 30.4) → entering Leenane (mi 32.6).</p>
+    <p style="margin-top:8px;"><span class="flag">⚠️ Important finish note:</span> The operator's turn-by-turn directions say "TURN RIGHT at mile 33.4 to finish at <em>Portfinn Lodge</em>" — but you are staying at <strong>Leenane Hotel</strong>, which is a different establishment. Per your accommodation sheet, the Leenane Hotel is <strong>on your right as you ride into the village</strong> (around mi 32.6), meaning you will reach your hotel <em>before</em> the Portfinn Lodge waypoint. Watch for the hotel sign on your right as you enter Leenane — don't follow directions to Portfinn Lodge.</p>
+  </div>
+
+  <!-- MUST STOP BOX -->
+  <div class="section-header" style="margin-top:28px;">
+    <h2>⭐ Recommended Stops — Don't Miss These</h2>
+  </div>
+  <div style="margin-top:14px; display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:14px;">
+    <div style="background:white; border-radius:10px; border:2px solid #2d5a4a; padding:16px; font-family:sans-serif; font-size:0.88em; line-height:1.6;">
+      <div style="font-weight:bold; color:#2d5a4a; font-size:0.8em; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Mile 17.4 · Must Stop</div>
+      <div style="font-size:1.05em; font-weight:bold; color:#1a3a4a; margin-bottom:6px;">Connemara National Park, Letterfrack</div>
+      <p style="color:#444;">Your only guaranteed food and bathroom stop for 16 miles. Eat here, refill water, use the facilities. The National Park café is warm and welcoming to cyclists.</p>
+    </div>
+    <div style="background:white; border-radius:10px; border:2px solid #2d5a4a; padding:16px; font-family:sans-serif; font-size:0.88em; line-height:1.6;">
+      <div style="font-weight:bold; color:#2d5a4a; font-size:0.8em; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Mile 20.4 · Must Stop</div>
+      <div style="font-size:1.05em; font-weight:bold; color:#1a3a4a; margin-bottom:6px;">Paddy Coyne's Pub, Tullycross</div>
+      <p style="color:#444;">One of Ireland's most famous traditional pubs, est. 1811, right on the route at the Tullycross church turn. Dark, atmospheric, full of old artifacts. Stop for a Guinness or a coffee — you won't regret it.</p>
+    </div>
+    <div style="background:white; border-radius:10px; border:2px solid #2d5a4a; padding:16px; font-family:sans-serif; font-size:0.88em; line-height:1.6;">
+      <div style="font-weight:bold; color:#2d5a4a; font-size:0.8em; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Mile 30.4 · Must Stop</div>
+      <div style="font-size:1.05em; font-weight:bold; color:#1a3a4a; margin-bottom:6px;">Killary Fjord Lookout</div>
+      <p style="color:#444;">The best view of the entire trip. Pull over on the left before the descent and take it all in — Ireland's only fjord opening up below you with the Mweelrea Mountains beyond. Take photos. Breathe.</p>
+    </div>
+    <div style="background:white; border-radius:10px; border:2px solid #2d5a4a; padding:16px; font-family:sans-serif; font-size:0.88em; line-height:1.6;">
+      <div style="font-weight:bold; color:#2d5a4a; font-size:0.8em; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Evening · Highly Recommended</div>
+      <div style="font-size:1.05em; font-weight:bold; color:#1a3a4a; margin-bottom:6px;">Killary Fjord Boat Tour</div>
+      <p style="color:#444;">90 minutes on the water, €20/person. The operator specifically recommends this and it's easy to see why — you've earned it. Pier is 1.2 miles from Leenane. Book ahead at killaryfjord.com.</p>
+    </div>
+  </div>
+
+  <!-- ELEVATION PROFILE -->
+  <div class="elev-section">
+    <h2>Elevation Profile</h2>
+    <div class="elev-container">
+      <canvas id="elevChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- PRE-RIDE FOOD -->
+  <div class="section-header" style="margin-top:36px;">
+    <h2>⚠️ Before You Leave Clifden — Stock Up!</h2>
+  </div>
+  <p style="margin-top:12px; font-size:0.95em; line-height:1.7; color:#333;">Food options are sparse after Letterfrack (mile 17.6). There is <strong>nothing for the final 16 miles</strong> to Leenane. Pack lunch, snacks, and a full water bottle before setting off.</p>
+
+  <div class="food-card">
+    <h4>🛒 SuperValu Clifden — opens 8:00 AM</h4>
+    <p>The main supermarket in town. Stock up on bananas, cereal bars, cheese, bread, and anything else you need. A 2-minute walk from your starting point on Market Street. Open early enough for a pre-ride shop.</p>
+  </div>
+
+  <div class="food-card">
+    <h4>🧺 Connemara Hamper — opens 9:00 AM</h4>
+    <p>An excellent deli and food shop ideal for cyclists. Freshly made sandwiches, local cheeses, pastries, and artisan snacks. If you're not in a rush to leave early, this is the better quality option for packed lunch. Worth the wait.</p>
+  </div>
+
+
+  <!-- POINTS OF INTEREST -->
+  <div class="section-header">
+    <h2>Points of Interest Along the Route</h2>
+  </div>
+
+  <!-- 1: Clifden Start -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Clifden_-_geograph.org.uk_-_1504234.jpg/1280px-Clifden_-_geograph.org.uk_-_1504234.jpg" alt="Clifden town" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Mile 0 · Start</div>
+      <div class="poi-title">Clifden — Capital of Connemara</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat start, ~33 ft</span>
+        <span class="badge badge-road">🛣️ Town streets, then narrow lanes</span>
+        <span class="badge badge-traffic low">🚗 Traffic: Light</span>
+      </div>
+      <div class="poi-text">
+        <p>Clifden was founded around 1820 by <strong>John D'Arcy</strong>, a local landowner who carved this planned market town out of a roadless wilderness in the years after the Napoleonic Wars. The town you're leaving from is essentially a Victorian-era creation — the wide market street, the two church spires, the central square — all laid out by D'Arcy as a self-contained settlement for the surrounding bogland communities.</p>
+        <p>The tall metal monument at your starting point (opposite the church on Market Street) was gifted by the <strong>People of Mexico</strong> in memory of <strong>John Patrick Riley</strong> — an Irish emigrant who became a celebrated military figure in Mexican history, leading the famous "San Patricios" battalion of Irish immigrants who fought for Mexico against the U.S. in 1846–48.</p>
+        <p>As you follow the Sky Road Loop signs in your first half-mile, you're skirting one of Ireland's most scenic coastal drives — worth a morning walk if you have spare time.</p>
+      </div>
+      <a class="photo-link" href="https://en.wikipedia.org/wiki/Clifden" target="_blank">📸 More photos & history →</a>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">0.0 mi</div><div class="poi-turn-action red">▶ START</div><div class="poi-turn-text">Face the church on Market Street — <strong>TURN LEFT</strong> and follow sign for 'Sky Road Loop'. The tall metal monument (Reilly Monument) is your start point.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">0.1 mi</div><div class="poi-turn-action grey">← BEAR LEFT</div><div class="poi-turn-text">One-way street past Clifden Town Hall.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">0.2 mi</div><div class="poi-turn-action red">→ TURN RIGHT</div><div class="poi-turn-text">At the junction as the road starts to climb slightly.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">0.4 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">At the junction just before the main road.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">0.6 mi</div><div class="poi-turn-action grey">↑ STRAIGHT ON</div><div class="poi-turn-text">Cross the main road, following sign for 'St Anne's Road'.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">0.9 mi</div><div class="poi-turn-action grey">↗ BEAR RIGHT</div><div class="poi-turn-text">At end of small road, join main road following sign for 'Westport'.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2: Omey Island -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Omey_Island_and_beach_-_geograph.org.uk_-_835004.jpg/1280px-Omey_Island_and_beach_-_geograph.org.uk_-_835004.jpg" alt="Omey Island" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 2–7 · Claddaghduff Coast</div>
+      <div class="poi-title">Views to Omey Island</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat, 0–50 ft, some coastal undulation</span>
+        <span class="badge badge-road">🛣️ Narrow single-track lanes</span>
+        <span class="badge badge-traffic low">🚗 Traffic: Very light</span>
+      </div>
+      <div class="poi-text">
+        <p>At mile 2.4, you turn left at the sign for 'Omey Island' and the coastal views open up. <strong>Omey Island</strong> is a small tidal island reachable on foot or bicycle when the tide is out — the strand between it and the mainland dries for several hours around low tide and people drive and walk across.</p>
+        <p>The island has an <strong>early Christian settlement</strong> with church and graveyard ruins over 1,000 years old, and evidence of habitation stretching to the Bronze Age. It remains largely untouched — just a handful of seasonal houses and grazing cattle.</p>
+        <p>The flat, rocky terrain along this coast is typical <strong>Connemara geology: ancient Precambrian quartzite and schist</strong>, some of the oldest exposed rock in Ireland, scraped nearly bare by glaciers and too thin-soiled to support more than heather, bog, and rough grass. The small lakes scattered everywhere are glacially-scooped hollows filled with water as the ice sheet retreated.</p>
+      </div>
+      <a class="photo-link" href="https://en.wikipedia.org/wiki/Omey_Island" target="_blank">📸 Omey Island →</a>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">2.4 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">Sign for 'Omey Island'. <span class="poi-turn-warn">⚠ Key turn off main road</span> — without this you continue on the N59 toward Clifden bypass. Follow this road along the coast toward Claddaghduff.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">7.2 mi</div><div class="poi-turn-action red">↗ BEAR RIGHT</div><div class="poi-turn-text">Continue on road as it bears right along the coastal section.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">7.6 mi</div><div class="poi-turn-action red">→ TURN RIGHT</div><div class="poi-turn-text">At the junction as the road bears left, turning to cross the peninsula toward Cleggan.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3: Cleggan -->
+  <div class="poi">
+    <div class="poi-body">
+      <div class="poi-km">Mile 9.3 · Village</div>
+      <div class="poi-title">Cleggan — Fishing Village & Island Ferry Port</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Gentle rolling, 33–130 ft crossing the peninsula</span>
+        <span class="badge badge-road">🛣️ Narrow country lanes</span>
+        <span class="badge badge-traffic low">🚗 Traffic: Very light</span>
+      </div>
+      <div class="poi-text">
+        <p>Cleggan is a small, windswept working fishing village and the ferry port for Inishbofin Island — where you were yesterday. The bay has a beautiful white sandy beach, one of the lesser-visited ones in the area precisely because there is so little development around it.</p>
+        <p>The route passes straight through the ferry junction (Inishbofin ferry — straight on) and exits the village turning left at mile 10.0 following the sign for Kylemore Abbey. Cleggan Bay is the last sandy shore you'll see for a while — the route heads inland from here.</p>
+      </div>
+      <div class="food-card" style="margin-top:12px;">
+        <h4>🍽️ Food & Bathroom Note</h4>
+        <p>Very limited options. There are one or two pubs in the village but don't rely on food being available. By this point you should already have your lunch packed from Clifden. If you need a bathroom, ask at a pub.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">9.3 mi</div><div class="poi-turn-action red">→ TURN RIGHT</div><div class="poi-turn-text">At the junction, now entering Cleggan.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">9.8 mi</div><div class="poi-turn-action grey">↑ STRAIGHT ON</div><div class="poi-turn-text">At the junction for the Inishbofin Island Ferry — keep going straight, don't turn for the ferry.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">10.0 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">After exiting Cleggan, follow sign for 'Kylemore Abbey'. <span class="poi-turn-warn">⚠ Key exit from Cleggan village.</span></div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">10.4 mi</div><div class="poi-turn-action grey">← BEAR LEFT</div><div class="poi-turn-text">Continue on road as it passes by the beach.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4: Courhoor Lough + Lough Ballynakil -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Connemara_bogland_-_geograph.org.uk_-_1399009.jpg/1280px-Connemara_bogland_-_geograph.org.uk_-_1399009.jpg" alt="Connemara bogland" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 8–13 · Inland Lakes</div>
+      <div class="poi-title">Cofahoor Lough & Lough Ballynakil</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Gently rolling, 33–115 ft</span>
+        <span class="badge badge-road">🛣️ Narrow lanes, some main road sections</span>
+        <span class="badge badge-traffic low">🚗 Traffic: Light</span>
+      </div>
+      <div class="poi-text">
+        <p><strong>Cofahoor Lough</strong> (mile 8.5) is a quiet inland lake tucked behind the coastline on the Courhoor Peninsula. These small loughs scattered across Connemara are the result of <strong>glacial scouring</strong> — as the last great ice sheet retreated about 12,000 years ago, it left hollows in the ancient bedrock that filled with water. Many are connected to the sea by short streams and support brown trout.</p>
+        <p><strong>Lough Ballynakil</strong> (mile 13.3) is larger and particularly beautiful, its shores fringed with bog. The water is typically very clear — characteristic of Connemara's <em>oligotrophic</em> (nutrient-poor) lakes, which support otters, brown trout, and diverse birdlife. Look out for herons standing motionless at the water's edge.</p>
+        <p>The surrounding <strong>blanket bog</strong> is a living ecosystem built up over thousands of years, storing enormous amounts of carbon. The layer of peat under your wheels contains compressed plant material stretching back 8,000 years.</p>
+      </div>
+      <div class="food-card" style="background:#fff0f0; border-color:#f0b8b8; border-left-color:#c0392b;">
+        <h4 style="color:#8b0000;">🏊 Swimming — Skip It Here</h4>
+        <p>Lough Ballynakil is primarily a <strong>fishing lake</strong>, not a swim spot. It is connected to the sea by a short stream, which can make the water slightly brackish near the outflow. The banks are typically boggy with no clear entry point, and in June the water is cold (around 12–14°C / 54°F). There is no designated swim access and no facilities.</p>
+        <p>Save your energy — <strong>better swims later in the trip</strong>. For a roadside water moment here, just pause and take in the view.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">8.5 mi</div><div class="poi-turn-action red">↑ STRAIGHT ON</div><div class="poi-turn-text">Just after passing the shores of Cofahoor Lough — <span class="poi-turn-warn">⚠ stay straight at the lane fork, do not take the branch</span>.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">8.9 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">Continue following the narrow road.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">13.3 mi</div><div class="poi-turn-action red">↗ BEAR RIGHT</div><div class="poi-turn-text">At the end of Lough Ballynakil.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">13.6 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">At the junction.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">14.9 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">At the junction with the main road — follow sign for 'Letterfrack'. Rejoining the R344.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5: Letterfrack -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Connemara_National_Park_-_geograph.org.uk_-_1058823.jpg/1280px-Connemara_National_Park_-_geograph.org.uk_-_1058823.jpg" alt="Connemara National Park" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 16.8–17.6 · Village ⭐ KEY STOP</div>
+      <div class="poi-title">Letterfrack & Connemara National Park</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat to gently rolling, ~65 ft</span>
+        <span class="badge badge-road">🛣️ Main R344, some traffic</span>
+        <span class="badge badge-traffic moderate">🚗 Traffic: Light–Moderate</span>
+      </div>
+      <div class="poi-text">
+        <p>Letterfrack (<em>Leitir Fraic</em> in Irish) was founded in the <strong>1850s by Quakers</strong> — members of the Society of Friends who came to this remote spot during post-Famine relief efforts and built a model settlement with farms, schools, and infrastructure. There's a certain historical weight to the place: it later became the site of the <strong>Letterfrack Industrial School</strong>, a reformatory whose abuses were only publicly reckoned with in the Ryan Report of 2009.</p>
+        <p>Today it's the gateway to <strong>Connemara National Park</strong>, which covers over 5,000 acres of blanket bog, heath, and the lower slopes of the Twelve Bens. The distinctive quartzite peaks visible from the road are <strong>some of the most ancient rock in Europe</strong>, formed over 600 million years ago. The Visitor Centre has excellent exhibits on the geology and ecology of the area.</p>
+        <p>You turn left at the Letterfrack junction (mile 17.6) following the sign for Tullycross — or continue straight on here if you're doing the Kylemore Abbey detour.</p>
+      </div>
+      <div class="food-card" style="margin-top:12px;">
+        <h4>🍽️ Best Food & Bathroom Stop on the Route <span class="bathroom-note">🚻 Bathrooms here</span></h4>
+        <p><strong>Connemara National Park Visitor Centre</strong> — café and public toilets, open from 9am. Warm and sheltered. Eat your packed lunch here or grab a hot drink.</p>
+        <p><strong>Veldon's of Letterfrack</strong> — small grocery store to restock on snacks and drinks. Bananas, crisps, chocolate — anything you need for the final push.</p>
+        <p style="color:#c0392b; font-style:italic;">⚠️ After Letterfrack there are NO food or bathroom stops for the next 16 miles to Leenane. Eat here and use the facilities before continuing.</p>
+      </div>
+      <a class="photo-link" href="https://www.connemaranationalpark.ie" target="_blank">🌿 Connemara National Park →</a>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">16.8 mi</div><div class="poi-turn-action grey">↑ STRAIGHT ON</div><div class="poi-turn-text">You now pass Letterfrack Pier on the left.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">17.6 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">At the junction in Letterfrack — follow sign for 'Tullycross'. <span class="poi-turn-warn">⚠ Key fork: Tullycross (recommended quiet route) vs. straight on for Kylemore Abbey detour</span>. The main road straight ahead is busier.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6: Kylemore Abbey -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Kylemore_Abbey_HDR.jpg/1280px-Kylemore_Abbey_HDR.jpg" alt="Kylemore Abbey" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Optional · Mile 17.6 + 3.1 miles detour each way</div>
+      <div class="poi-title">Kylemore Abbey ✦ Optional Detour</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat along the N59, ~50 ft</span>
+        <span class="badge badge-road">🛣️ Busier N59 main road</span>
+        <span class="badge badge-traffic moderate">🚗 Traffic: Moderate (tourist route)</span>
+      </div>
+      <div class="poi-text">
+        <p><strong>Kylemore Castle</strong> was built between 1867–1871 by <strong>Mitchell Henry</strong>, a wealthy English MP, as an extravagant romantic gift to his wife Margaret — reputedly after he fell in love with her on a trip to Connemara. The cost was the equivalent of tens of millions in today's money: 70 rooms, a Gothic chapel, and walled Victorian gardens, all in one of the most remote corners of Ireland.</p>
+        <p>Tragedy struck when Margaret died during a family trip to Egypt in 1874. Henry eventually sold the estate and it passed through several hands until 1920, when it was purchased by <strong>Benedictine nuns who had fled Belgium</strong> after their abbey was destroyed during World War I. The nuns have run it as a monastery ever since — connecting WWI refugees to one of Ireland's most visited heritage sites.</p>
+        <p>Highlights include the <strong>Gothic Revival chapel</strong> (a miniature cathedral built in Margaret's memory), the <strong>6-acre walled Victorian gardens</strong>, and the lakeside setting below the Twelve Bens.</p>
+        <p><em>Entry €13 per person. Open 9am–6pm in June. The detour adds 6.2 miles total and about 60–90 minutes. The return via N59 is busier than the Tullycross route.</em></p>
+      </div>
+      <a class="photo-link" href="https://www.kylemoreabbey.com" target="_blank">🏰 kylemoreabbey.com →</a>
+    </div>
+  </div>
+
+  <!-- 7: Tullycross -->
+  <div class="poi">
+    <div class="poi-body">
+      <div class="poi-km">Mile 20.4 · Village</div>
+      <div class="poi-title">Tullycross & The Thatched Cottages</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Gentle climb begins here, 100–165 ft</span>
+        <span class="badge badge-road">🛣️ Quiet narrow road, Wild Atlantic Way</span>
+        <span class="badge badge-traffic low">🚗 Traffic: Very light</span>
+      </div>
+      <div class="poi-text">
+        <p>At the church in Tullycross (mile 20.4) you turn right, following the sign for "Wild Atlantic Way N." and passing two <strong>thatched-roof cottages</strong> — a rare sight in modern Ireland. Traditional Irish thatching uses local wheat straw or coastal marram grass, and these buildings represent a vernacular architecture that has largely disappeared over the past century as corrugated iron and slate took over.</p>
+        <p>From here the route follows the Wild Atlantic Way northward along the south shore of what will soon become Killary Fjord, passing through increasingly dramatic mountain scenery as the road begins its gradual climb into the uplands.</p>
+      </div>
+      <div class="food-card" style="margin-top:12px; background:#f0f8f0; border-color:#a0c8a0; border-left-color:#2d5a4a;">
+        <h4>⭐ Stop Here: Paddy Coyne's Pub — est. 1811</h4>
+        <p>Right on the route at the Tullycross turn, Paddy Coyne's is one of the most celebrated traditional pubs in all of Ireland. It's been run by the same family for over 200 years and the interior is a time capsule — dark wood, old fishing equipment, local artifacts covering every wall. A Guinness or coffee here mid-ride is a genuine highlight. Food available too: soups, toasted sandwiches, and vegetarian-friendly bar food.</p>
+        <p><em>Note: This is the last food stop until Leenane (13 miles away). If you skipped lunch at Letterfrack, definitely eat something here.</em></p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">20.4 mi</div><div class="poi-turn-action red">→ TURN RIGHT</div><div class="poi-turn-text">At the church in Tullycross — follow sign for 'Wild Atlantic Way N.' passing <strong>two thatched-roof cottages</strong>. <span class="poi-turn-warn">⚠ This starts the remote, unsignposted section — make sure you are on the right road before leaving the village.</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8: Lough Muck + Fee -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Lough_Fee_-_geograph.org.uk_-_1060239.jpg/1280px-Lough_Fee_-_geograph.org.uk_-_1060239.jpg" alt="Lough Fee" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 25.5–26.1 · Mountain Lakes</div>
+      <div class="poi-title">Lough Muck & Lough Fee — The High Bog</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Route's highest point nearby — climbs to 250 ft</span>
+        <span class="badge badge-road">🛣️ Very narrow mountain road, some rough surface</span>
+        <span class="badge badge-traffic low">🚗 Traffic: Almost none</span>
+      </div>
+      <div class="poi-text">
+        <p>These two remote mountain lakes sit deep in the Connemara uplands, surrounded by the <strong>Maumturk Mountains</strong>. The landscape becomes dramatically more austere — vast blanket bog stretching between cloud-draped hills, profoundly silent. This is the highest and most remote section of the entire day.</p>
+        <p>"Lough Muck" translates from Irish (<em>Loch Muice</em>) as "Lake of the Pig" — possibly a reference to wild boar that once roamed the Irish uplands before being hunted to extinction in medieval times.</p>
+        <p>The bogs here are <strong>living ecosystems built up over 5,000–8,000 years</strong>. Farmers cutting turf occasionally unearth "bog butter" — blocks of fat or dairy buried as offerings thousands of years ago, perfectly preserved by the acidic, oxygen-free conditions. Look for <strong>bog cotton</strong> (white fluffy seed heads), <strong>purple heather</strong>, and the tiny carnivorous <strong>sundew plant</strong> in the wetter areas.</p>
+        <p>The summit of the route at 250 ft is reached around mile 28 before the road begins its long, rewarding descent toward Killary. The views open up dramatically as you crest the hill.</p>
+      </div>
+      <a class="photo-link" href="https://en.wikipedia.org/wiki/Maumturk_Mountains" target="_blank">📸 Maumturk Mountains →</a>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">24.4 mi</div><div class="poi-turn-action red">↗ BEAR RIGHT</div><div class="poi-turn-text">Continue on road as it heads inland away from the coast toward the high bog.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">26.2 mi</div><div class="poi-turn-action red">↗ BEAR RIGHT</div><div class="poi-turn-text">At the junction — <span class="poi-turn-warn">then immediately</span> stay on road as it <strong>BEARS LEFT</strong> around Lough Fee. Two quick direction changes around the lough.</div></div>
+        <div class="poi-turn-row"><div class="poi-turn-mi">29.2 mi</div><div class="poi-turn-action red">← TURN LEFT</div><div class="poi-turn-text">At the junction, rejoining the main road. The remote bogland section ends here. Killary Fjord lookout is 1.2 miles ahead on your left.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9: Killary Lookout -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Killary_harbour_aerial.jpg/1280px-Killary_harbour_aerial.jpg" alt="Killary Harbour" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Mile 30.4 · Viewpoint ⭐</div>
+      <div class="poi-title">Killary Fjord Lookout — The Big View</div>
+      <div class="badges">
+        <span class="badge badge-elev">📉 Long descent — from 230 ft down to ~16 ft</span>
+        <span class="badge badge-road">🛣️ Winding descent, take care on bends</span>
+        <span class="badge badge-traffic moderate">🚗 Traffic: Increases on descent</span>
+      </div>
+      <div class="poi-text">
+        <p>At mile 30.4, look left for the <strong>spectacular lookout over Killary Harbour</strong> — your first full panoramic view of Ireland's only true fjord before a long, rewarding descent to the water's edge. This is one of the finest views on the entire Wild Atlantic Way. Stop, breathe, take photos.</p>
+        <p>The fjord was carved by a massive glacier during the last Ice Age, roughly 15,000–20,000 years ago. When the ice retreated the sea flooded the valley, creating this 10-mile-long, 148-ft-deep channel. <strong>The towering slopes on the north (Mayo) side are the Mweelrea Mountains</strong> — Mayo's highest peak at 2,671 ft — rising almost directly from the water's edge.</p>
+        <p>The descent is long and enjoyable — but the road narrows and has bends. Watch your speed, especially if it has been raining.</p>
+      </div>
+      <a class="photo-link" href="https://en.wikipedia.org/wiki/Killary_Harbour" target="_blank">📸 Killary Harbour →</a>
+    </div>
+  </div>
+
+  <!-- 10: Killary Fjord riding -->
+  <div class="poi">
+    <div class="poi-body">
+      <div class="poi-km">Miles 30–33.5 · Fjord</div>
+      <div class="poi-title">Riding Along Killary Fjord</div>
+      <div class="badges">
+        <span class="badge badge-elev">📉 Flat at water's edge, ~16 ft</span>
+        <span class="badge badge-road">🛣️ Wild Atlantic Way — narrow in places</span>
+        <span class="badge badge-traffic busy">🚗 Traffic: Moderate–Busy (tourist route)</span>
+      </div>
+      <div class="poi-text">
+        <p>Once you reach the water level you're riding alongside the fjord itself. The geological drama is matched by the human geography: the <strong>centre line of the water is the county border</strong> between Galway (your side, south) and Mayo (north).</p>
+        <p>Look out on the water for the long rows of floats — these are the ropes of <strong>Killary's famous mussel farm</strong>. Killary mussels hold <strong>Protected Geographical Indication (PGI) status</strong> — the same protected status as Champagne or Parma Ham — meaning only mussels grown in these precise waters can be called "Killary Mussels." The cold, clean fjord water fed by mountain streams creates ideal growing conditions.</p>
+        <p>The final approach into Leenane is the busiest section of the day for traffic. The road is narrow — use the passing places when vehicles come through. Most drivers here are respectful of cyclists.</p>
+      </div>
+      <div class="highlight-box">
+        🚢 <strong>Boat Tour Recommendation:</strong> Killary Fjord Boat Trips runs daily tours April–October. 90 minutes, €20 per person. The pier is 1.2 miles outside Leenane on the N59. A wonderful way to see the fjord from the water after your ride. Book ahead: <a href="https://killaryfjord.com" target="_blank">killaryfjord.com</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11: Leenane -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Leenane_Hotel_-_geograph.org.uk_-_1431900.jpg/1280px-Leenane_Hotel_-_geograph.org.uk_-_1431900.jpg" alt="Leenane" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 32.3–33.5 · Destination</div>
+      <div class="poi-title">Leenane — End of the Day</div>
+      <div class="badges">
+        <span class="badge badge-elev">📍 Water's edge, ~16 ft</span>
+        <span class="badge badge-road">🛣️ Village roads</span>
+        <span class="badge badge-traffic moderate">🚗 Traffic: Moderate</span>
+      </div>
+      <div class="poi-text">
+        <p>The tiny village at the head of the fjord punches well above its size culturally. It's most famous as the principal filming location for the 1990 film <strong>"The Field"</strong> — John B. Keane's dark drama about land ownership and Irish identity, starring Richard Harris. The landscape you've just ridden through is exactly what you see on screen.</p>
+        <p>Playwright <strong>Martin McDonagh</strong> set his celebrated "Leenane Trilogy" here in the 1990s, most famously <em>The Beauty Queen of Leenane</em> — darkly funny plays about isolation and family in a remote Irish village that brought international attention to this tiny community.</p>
+        <p>The <strong>Leenane Hotel</strong> is on your right as you ride into the village (around mile 32.6) — watch for it on the right-hand side before you reach the centre. Most of the 66 rooms overlook Killary Harbour.</p>
+      </div>
+      <div class="food-card" style="margin-top:12px;">
+        <h4>🍽️ Evening Food Options (Vegetarian-Friendly)</h4>
+        <p><strong>Leenane Hotel Restaurant</strong> — local produce, full menu with vegetarian options. The tour notes highlight Killary mussels — as vegetarians, focus on the soups, cheese boards, vegetable mains, and desserts.</p>
+        <p><strong>Gaynor's Pub</strong> — old-fashioned, cosy pub with dark wood panelling and live traditional Irish music sessions. Bar food with vegetarian choices (soup, toasted sandwiches). Perfect post-ride evening stop.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row"><div class="poi-turn-mi">32.6 mi</div><div class="poi-turn-action red">🏁 ARRIVE</div><div class="poi-turn-text"><strong>Leenane Hotel is on your RIGHT</strong> as you ride into the village — watch for the sign before you reach the village centre. <span class="poi-turn-warn">⚠ Do not follow signs to Portfinn Lodge</span> (that is a different accommodation, 0.8 mi further on at 33.4 mi).</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICAL TIPS -->
+  <div class="section-header">
+    <h2>Practical Tips</h2>
+  </div>
+
+  <div class="tips-grid" style="margin-top:16px;">
+    <div class="tip-card">
+      <h4>🎒 Luggage Transfer</h4>
+      <p>Bags picked up from Clifden at <strong>9:00 AM</strong> by The Pathway Porter, delivered to Leenane Hotel by 5pm. Have them ready before you leave.</p>
+    </div>
+    <div class="tip-card">
+      <h4>⏱️ Timing the Kylemore Decision</h4>
+      <p>Kylemore detour adds ~1.5 hrs (6.2 miles + time inside). If you want the evening fjord boat tour, aim to reach Leenane by 4pm. Boat pier is 1.2 miles from town.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🌦️ Weather</h4>
+      <p>Connemara sees sudden rain even in June. Mountains around Lough Muck and Lough Fee are often cloud-shrouded. Waterproof jacket accessible, not buried deep in a bag.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🐑 Sheep on the Road</h4>
+      <p>Sheep roam freely on mountain roads from Tullycross onward. Slow down on blind bends — a flock can appear anywhere. They'll move, just give them a moment.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🚗 Traffic Strategy</h4>
+      <p>Quietest stretch: Tullycross → Killary lookout (virtually no cars). Busiest: final 3 miles into Leenane. Use passing places — pull well left when vehicles approach.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🎵 Evening in Leenane</h4>
+      <p>Gaynor's Pub has live traditional Irish music sessions. After a day's riding through a fjord landscape — hard to beat.</p>
+    </div>
+    <div class="tip-card">
+      <h4>📱 Navigation Note</h4>
+      <p>Mobile signal is patchy or absent between Letterfrack and Leenane. Download offline maps before leaving the hotel. Bring a battery pack.</p>
+    </div>
+    <div class="tip-card">
+      <h4>💧 Water</h4>
+      <p>Fill water bottles in Clifden or Letterfrack. The mountain streams look pristine but aren't safe to drink untreated. The fjord water is salt water.</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Day 3 · Cycle the Best of the Wild Atlantic Way · Macs Adventure · June 2026
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('elevChart').getContext('2d');
+
+  // Distance in miles, elevation in feet
+  // Converted from operator data (km → mi, m → ft)
+  const milesData = [0, 1.2, 4.3, 5.6, 9.3, 10.6, 11.2, 12.4, 13.0, 14.9, 17.4, 19.9, 22.4, 23.6, 25.5, 26.1, 28.0, 30.4, 32.3, 33.5];
+  const feetData  = [33,  26,  20,  16,  33,  59,  72,   92,  66,  59,  66,  98, 125, 180,  171,  184,  249,  230,   98,  16];
+
+  // Key landmark labels (index: label)
+  const landmarks = {
+    0: 'Clifden', 4: 'Cleggan', 10: 'Letterfrack', 11: 'Tullycross',
+    14: 'Lough Muck', 15: 'Lough Fee', 16: 'Summit\n250 ft', 17: 'Killary\nLookout', 19: 'Leenane'
+  };
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: milesData,
+      datasets: [{
+        label: 'Elevation (ft)',
+        data: feetData,
+        borderColor: '#2d5a4a',
+        backgroundColor: 'rgba(45,90,74,0.15)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: (ctx) => landmarks[ctx.dataIndex] ? 6 : 3,
+        pointHoverRadius: 8,
+        pointBackgroundColor: (ctx) => landmarks[ctx.dataIndex] ? '#1a3a4a' : '#2d5a4a',
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => `Mile ${items[0].label}`,
+            label: (item) => {
+              const lm = landmarks[item.dataIndex];
+              return lm ? `${item.raw} ft  —  ${lm.replace('\n',' ')}` : `${item.raw} ft`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Distance (miles)', font: { size: 11 }, color: '#666' },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            callback: (val, idx) => {
+              const lm = landmarks[idx];
+              return lm ? lm.split('\n')[0] : '';
+            },
+            maxRotation: 30,
+            font: { size: 10 }
+          }
+        },
+        y: {
+          title: { display: true, text: 'Elevation (feet)', font: { size: 11 }, color: '#666' },
+          min: 0,
+          max: 300,
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
