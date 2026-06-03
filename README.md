@@ -1,1 +1,0 @@
-# ireland-trip-2026
