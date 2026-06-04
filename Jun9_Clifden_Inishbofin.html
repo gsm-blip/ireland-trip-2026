@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 – Clifden &amp; Inishbofin Island</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #f4f0eb; color: #2c2c2c; }
+
+  .hero {
+    background: linear-gradient(135deg, #1a3a4a 0%, #2d5a4a 50%, #1a3a4a 100%);
+    color: white; padding: 40px 32px 32px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Inishbofin_Island%2C_County_Galway%2C_Ireland.jpg/1280px-Inishbofin_Island%2C_County_Galway%2C_Ireland.jpg') center/cover no-repeat;
+    opacity: 0.30;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-back { display: inline-block; color: rgba(255,255,255,0.75); font-family: sans-serif; font-size: 12px; text-decoration: none; margin-bottom: 14px; letter-spacing: 0.5px; }
+  .hero h1 { font-size: 2.2em; font-weight: normal; letter-spacing: 1px; margin-bottom: 6px; }
+  .hero .subtitle { font-size: 1.1em; opacity: 0.85; margin-bottom: 20px; font-style: italic; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stat { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 10px 16px; min-width: 110px; }
+  .stat .label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; }
+  .stat .value { font-size: 1.2em; font-weight: bold; margin-top: 2px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+
+  .map-section { margin: 28px 0 0; }
+  .map-section h2, .elev-section h2, .section-header h2 {
+    font-size: 1.1em; text-transform: uppercase; letter-spacing: 2px; color: #555;
+    margin-bottom: 10px; border-bottom: 2px solid #2d5a4a; padding-bottom: 6px;
+  }
+  .map-wrap { border-radius: 10px; overflow: hidden; border: 2px solid #ccc; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+  .map-wrap iframe { display: block; width: 100%; height: 380px; border: none; }
+  .map-caption { font-size: 0.82em; color: #666; margin-top: 6px; font-style: italic; }
+  .map-link { display: inline-block; margin-top: 8px; background: #2d5a4a; color: white; padding: 7px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85em; font-family: sans-serif; }
+  .map-link:hover { background: #1a3a4a; }
+
+  .elev-section { margin: 28px 0 0; }
+  .elev-container { background: white; border-radius: 10px; padding: 20px; border: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  canvas { width: 100% !important; }
+
+  .section-header { margin: 36px 0 0; }
+
+  .verify-box {
+    background: #fff8e1; border: 1px solid #ffe082; border-left: 5px solid #f9a825;
+    border-radius: 8px; padding: 14px 18px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.88em; line-height: 1.65; color: #333;
+  }
+  .verify-box h4 { color: #7a4800; margin-bottom: 6px; font-size: 0.95em; }
+  .verify-box .ok { color: #2e7d32; font-weight: bold; }
+  .verify-box .flag { color: #c0392b; font-weight: bold; }
+
+  .info-box {
+    background: #e8f4ee; border: 1px solid #a0c8b0; border-left: 5px solid #2d5a4a;
+    border-radius: 8px; padding: 14px 18px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.9em; line-height: 1.65; color: #333;
+  }
+  .info-box h4 { color: #1a3a4a; margin-bottom: 6px; font-size: 1em; }
+
+  .warning-box {
+    background: #fbe9e7; border: 1px solid #ff8a65; border-left: 5px solid #d84315;
+    border-radius: 8px; padding: 14px 18px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.9em; line-height: 1.65; color: #333;
+  }
+  .warning-box h4 { color: #b71c1c; margin-bottom: 6px; font-size: 1em; }
+
+  /* Ferry card — special nautical styling */
+  .ferry-card {
+    background: #e8f0fb; border: 1px solid #90b4e6; border-left: 5px solid #1a5276;
+    border-radius: 8px; padding: 18px 20px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.92em; line-height: 1.7; color: #1a2a3a;
+  }
+  .ferry-card h3 { font-size: 1.1em; color: #1a3a6a; margin-bottom: 10px; letter-spacing: 0.3px; }
+  .ferry-card .ferry-detail { display: flex; gap: 8px; align-items: baseline; margin: 4px 0; }
+  .ferry-card .ferry-label { font-weight: 700; color: #1a3a6a; min-width: 110px; font-size: 0.88em; text-transform: uppercase; letter-spacing: 0.5px; }
+  .ferry-card .ferry-value { color: #1a2a3a; }
+  .ferry-card .ferry-prices { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
+  .ferry-card .ferry-price-tag { background: #1a5276; color: white; padding: 4px 12px; border-radius: 14px; font-size: 0.84em; font-weight: bold; }
+  .ferry-card a { color: #1a5276; }
+  .ferry-book-btn { display: inline-block; margin-top: 10px; background: #1a5276; color: white !important; padding: 8px 20px; border-radius: 20px; text-decoration: none; font-size: 0.88em; font-weight: bold; }
+  .ferry-book-btn:hover { background: #1a3a4a; }
+
+  /* Segment divider */
+  .segment-divider {
+    background: linear-gradient(135deg, #1a3a4a, #2d5a4a);
+    color: white; border-radius: 10px; padding: 16px 22px; margin: 32px 0 20px;
+    font-family: sans-serif; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .segment-divider .seg-label { font-size: 0.72em; text-transform: uppercase; letter-spacing: 2px; opacity: 0.75; margin-bottom: 3px; }
+  .segment-divider .seg-title { font-size: 1.25em; font-weight: bold; letter-spacing: 0.3px; }
+  .segment-divider .seg-stats { display: flex; gap: 14px; flex-wrap: wrap; }
+  .segment-divider .seg-stat { font-size: 0.85em; opacity: 0.88; }
+  .segment-divider .seg-stat span { font-weight: bold; opacity: 1; }
+
+  .poi {
+    background: white; border-radius: 10px; margin: 18px 0;
+    border: 1px solid #ddd; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .poi-photo { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .poi-body { padding: 18px 20px; }
+  .poi-km { font-family: sans-serif; font-size: 0.75em; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #2d5a4a; margin-bottom: 4px; }
+  .poi-title { font-size: 1.35em; color: #1a3a4a; margin-bottom: 10px; }
+  .poi-text { line-height: 1.7; font-size: 0.95em; color: #333; }
+  .poi-text p { margin-bottom: 10px; }
+  .poi-text p:last-child { margin-bottom: 0; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .badge { font-family: sans-serif; font-size: 0.72em; padding: 3px 10px; border-radius: 12px; font-weight: 600; letter-spacing: 0.3px; }
+  .badge-elev { background: #e8f4e8; color: #2a6a2a; border: 1px solid #b0d8b0; }
+  .badge-road { background: #fff3e0; color: #7a4800; border: 1px solid #f0c070; }
+  .badge-traffic.low { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .badge-traffic.moderate { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; }
+  .badge-traffic.busy { background: #fce4ec; color: #880e4f; border: 1px solid #f48fb1; }
+
+  .food-card {
+    background: #fffbf0; border: 1px solid #e8d89a; border-left: 4px solid #e6a817;
+    border-radius: 8px; padding: 14px 18px; margin: 10px 0;
+    font-size: 0.93em; line-height: 1.65;
+  }
+  .food-card.green {
+    background: #f0f9f4; border-color: #a0c8b0; border-left-color: #2d5a4a;
+  }
+  .food-card h4 { font-family: sans-serif; color: #7a4800; margin-bottom: 6px; font-size: 0.95em; }
+  .food-card.green h4 { color: #1a3a4a; }
+  .food-card p { color: #444; margin-bottom: 6px; }
+  .food-card p:last-child { margin-bottom: 0; }
+  .bathroom-note { display: inline-block; background: #e3f2fd; color: #0d47a1; border-radius: 10px; padding: 2px 10px; font-family: sans-serif; font-size: 0.78em; margin-left: 6px; }
+
+  .caution-card {
+    background: #fff3e0; border: 1px solid #ffcc80; border-left: 4px solid #e65100;
+    border-radius: 8px; padding: 12px 16px; margin: 10px 0;
+    font-family: sans-serif; font-size: 0.88em; color: #333; line-height: 1.6;
+  }
+  .caution-card h4 { color: #b71c1c; margin-bottom: 5px; }
+
+  .highlight-box {
+    background: #e8f4ee; border: 1px solid #a0c8b0; border-left: 4px solid #2d5a4a;
+    border-radius: 8px; padding: 12px 16px; margin-top: 12px;
+    font-family: sans-serif; font-size: 0.88em; color: #1a3a4a; line-height: 1.6;
+  }
+
+  .stops-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+  .stop-card { background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #a0c8b0; border-top: 4px solid #2d5a4a; font-size: 0.88em; line-height: 1.55; }
+  .stop-card h4 { font-family: sans-serif; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.5px; color: #2d5a4a; margin-bottom: 4px; }
+  .stop-card .stop-mi { font-family: sans-serif; font-size: 0.75em; color: #888; margin-bottom: 6px; }
+  .stop-card p { color: #444; }
+
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+  .tip-card { background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #ddd; font-size: 0.9em; line-height: 1.6; }
+  .tip-card h4 { font-family: sans-serif; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; color: #2d5a4a; margin-bottom: 6px; }
+  .tip-card p { color: #444; }
+
+  /* Inline turn decisions inside POI blocks */
+  .poi-turns { border-top: 1px solid #eee; margin-top: 14px; padding-top: 10px; }
+  .poi-turn-row { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; font-family: sans-serif; font-size: 0.84em; border-bottom: 1px dotted #eee; }
+  .poi-turn-row:last-child { border-bottom: none; }
+  .poi-turn-mi { font-weight: bold; color: #888; min-width: 50px; white-space: nowrap; padding-top: 1px; }
+  .poi-turn-action { font-weight: 800; min-width: 130px; white-space: nowrap; padding-top: 1px; }
+  .poi-turn-action.red { color: #c0392b; }
+  .poi-turn-action.grey { color: #888; }
+  .poi-turn-text { color: #444; flex: 1; line-height: 1.45; }
+  .poi-turn-warn { color: #c0392b; font-weight: 600; }
+  .cluster-label { display: inline-block; background: #c0392b; color: white; font-size: 0.75em; font-weight: bold; padding: 2px 8px; border-radius: 3px; margin: 6px 0 4px; font-family: sans-serif; letter-spacing: 0.3px; }
+
+  /* Day timeline */
+  .day-timeline {
+    background: white; border-radius: 10px; border: 1px solid #ddd;
+    overflow: hidden; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .day-timeline h3 {
+    background: #1a3a4a; color: white; padding: 12px 18px;
+    font-family: sans-serif; font-size: 0.88em; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .timeline-row {
+    display: flex; align-items: center; gap: 14px; padding: 10px 18px;
+    border-bottom: 1px solid #f0ede8; font-family: sans-serif; font-size: 0.88em;
+  }
+  .timeline-row:last-child { border-bottom: none; }
+  .tl-time { font-weight: bold; color: #1a3a4a; min-width: 60px; font-size: 0.92em; }
+  .tl-icon { font-size: 1.2em; min-width: 24px; text-align: center; }
+  .tl-desc { color: #444; line-height: 1.4; flex: 1; }
+  .tl-note { font-size: 0.8em; color: #888; margin-top: 2px; }
+
+  /* Island mode — slightly different tone */
+  .island-bg { background: #f0f7fa; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <a href="index.html" class="hero-back">← All Guides</a>
+    <div style="font-family:sans-serif; font-size:0.78em; opacity:0.7; letter-spacing:1px; margin-bottom:4px;">WILD ATLANTIC WAY · DAY 2</div>
+    <h1>Clifden &amp; Inishbofin Island</h1>
+    <div class="subtitle">Tuesday, 9 June 2026 &nbsp;·&nbsp; 22.2 miles cycling &nbsp;·&nbsp; Moderate · Island Ferry Included</div>
+    <div class="stats-row">
+      <div class="stat"><div class="label">Cycling</div><div class="value">22.2 mi</div></div>
+      <div class="stat"><div class="label">Ascent</div><div class="value">~964 ft</div></div>
+      <div class="stat"><div class="label">Descent</div><div class="value">~982 ft</div></div>
+      <div class="stat"><div class="label">Ride Time</div><div class="value">~3h 14m</div></div>
+      <div class="stat"><div class="label">Ferry Time</div><div class="value">1h total</div></div>
+      <div class="stat"><div class="label">Overnight</div><div class="value">Clifden Station House Hotel</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- DAY OVERVIEW -->
+  <div class="section-header" style="margin-top:28px;">
+    <h2>The Route at a Glance</h2>
+  </div>
+  <p style="margin-top:10px; line-height:1.8; font-size:0.95em; color:#444;">
+    Today is a three-part adventure — two cycling segments connected by an island ferry crossing. You start and end in Clifden, making a 22-mile loop via the coast. First, follow quiet lanes 9.8 miles northwest from Clifden to <strong>Cleggan Pier</strong>, then board the <strong>Island Discovery ferry</strong> (30 min) to <strong>Inishbofin</strong>, one of Connacht's most remote and beautiful Atlantic islands. Explore the island on a 5.4-mile loop past Duamch beach, the No 68 café, and the Heritage Museum. Return ferry to Cleggan (30 min), then a scenic 7-mile ride back across open bogland to Clifden. Sleep in your Clifden hotel again tonight.
+  </p>
+
+  <!-- DAY TIMELINE -->
+  <div class="day-timeline">
+    <h3>🗓 Day 2 Timeline</h3>
+    <div class="timeline-row">
+      <div class="tl-time">~9:45am</div>
+      <div class="tl-icon">🚴</div>
+      <div class="tl-desc"><strong>Segment 1:</strong> Clifden → Cleggan Pier (9.8 mi, ~1h 4m)
+        <div class="tl-note">Leave Clifden Station House Hotel by 9:45am — arrive Cleggan pier by 11:00am (30 min before ferry)</div>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="tl-time">11:30am ✅</div>
+      <div class="tl-icon">⛵</div>
+      <div class="tl-desc"><strong>Ferry Out:</strong> Island Discovery, Cleggan → Inishbofin (30 min) — BOOKED
+        <div class="tl-note">Booking #12841131 · CONFIRMED · Be at Cleggan Pier by 11:00am (30 min early) · Bikes included</div>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="tl-time">Midday</div>
+      <div class="tl-icon">🏝️</div>
+      <div class="tl-desc"><strong>Segment 2:</strong> Inishbofin Loop (5.4 mi, ~1h)
+        <div class="tl-note">Duamch beach, No 68 café, Heritage Museum — flat, peaceful island roads</div>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="tl-time">5:00pm ✅</div>
+      <div class="tl-icon">⛵</div>
+      <div class="tl-desc"><strong>Ferry Back:</strong> Island Discovery, Inishbofin → Cleggan (30 min) — BOOKED
+        <div class="tl-note">Booking #12841132 · CONFIRMED · Be at Inishbofin pier by 4:30pm (30 min early) · Bikes included</div>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="tl-time">~5:30pm</div>
+      <div class="tl-icon">🚴</div>
+      <div class="tl-desc"><strong>Segment 3:</strong> Cleggan → Clifden Return (7 mi, ~1h 10m)
+        <div class="tl-note">Quiet, scenic road with gentle hills over open bogland</div>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="tl-time">Evening</div>
+      <div class="tl-icon">🏨</div>
+      <div class="tl-desc"><strong>Clifden Station House Hotel</strong> — return to same overnight
+        <div class="tl-note">Check-in 15:00 · Galway Road, Clifden · Tel: +353 (0)95 21699</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FERRY BOOKING ALERT -->
+  <div class="ferry-card">
+    <h3>⛵ Island Discovery Ferry — ✅ BOOKED &amp; CONFIRMED</h3>
+    <div style="background:rgba(255,255,255,0.15); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:0.9em;">
+      <strong style="font-size:1.05em;">Order #1S0A3W0Q1W5X7N5V · Total paid: €70.00</strong>
+    </div>
+    <div class="ferry-detail">
+      <div class="ferry-label">Outward</div>
+      <div class="ferry-value"><strong>11:30am</strong> — Cleggan → Inishbofin · Booking #12841131 ✅</div>
+    </div>
+    <div class="ferry-detail">
+      <div class="ferry-label">Return</div>
+      <div class="ferry-value"><strong>5:00pm</strong> — Inishbofin → Cleggan · Booking #12841132 ✅</div>
+    </div>
+    <div class="ferry-detail">
+      <div class="ferry-label">Tickets</div>
+      <div class="ferry-value">2 Adults + 2 Bikes (included both legs)</div>
+    </div>
+    <div class="ferry-detail">
+      <div class="ferry-label">Crossing</div>
+      <div class="ferry-value">30 minutes each way</div>
+    </div>
+    <div class="ferry-detail">
+      <div class="ferry-label">Phone</div>
+      <div class="ferry-value">+353 (0)95 37228</div>
+    </div>
+    <div class="ferry-prices">
+      <div class="ferry-price-tag">Depart Cleggan 11:30am</div>
+      <div class="ferry-price-tag">Return Inishbofin 5:00pm</div>
+    </div>
+    <p style="margin-top:10px; font-size:0.83em; color:#c8e8ff; opacity:0.9;">⚠ Be at Cleggan Pier by 11:00am (outward) and Inishbofin pier by 4:30pm (return) — 30 min before each ferry. Bring your booking confirmation email / booking numbers.</p>
+  </div>
+
+  <!-- RECOMMENDED STOPS -->
+  <div class="section-header">
+    <h2>⭐ Recommended Stops</h2>
+  </div>
+  <div class="stops-grid">
+    <div class="stop-card">
+      <h4>🚢 Cleggan Pier</h4>
+      <div class="stop-mi">Mile 9.8 — Ferry Departure</div>
+      <p>Small, beautiful fishing harbour. The ferry pier is well-signed at the end of the road. Arrive 10–15 min before departure.</p>
+    </div>
+    <div class="stop-card">
+      <h4>🏖️ Duamch Beach</h4>
+      <div class="stop-mi">Inishbofin — Island Loop</div>
+      <p>Remote Atlantic beach on Inishbofin's eastern shore. Utterly quiet. A short stop off the loop road — worth every minute.</p>
+    </div>
+    <div class="stop-card">
+      <h4>☕ No 68 Café</h4>
+      <div class="stop-mi">Inishbofin — Westquarter</div>
+      <p>The island's beloved café in the Westquarter area. Great coffee and food. Ideal for a lunch stop on the island loop.</p>
+    </div>
+    <div class="stop-card">
+      <h4>🏛️ Heritage Museum</h4>
+      <div class="stop-mi">Inishbofin — Island Loop</div>
+      <p>Inishbofin's small but fascinating local history museum. Covers the island's unique Gaelic and monastic heritage.</p>
+    </div>
+    <div class="stop-card">
+      <h4>🍽️ Oliver's Seafood Bar</h4>
+      <div class="stop-mi">Cleggan — After Return Ferry</div>
+      <p>Much-loved local restaurant in Cleggan. Perfect post-island dinner before the 7-mile spin back to Clifden. Highly recommended by Macs Adventure.</p>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-section">
+    <h2>Route Maps — Open in Google Maps</h2>
+
+    <div style="background:#fff; border:1px solid #ddd; border-radius:10px; overflow:hidden; margin-bottom:10px;">
+
+      <!-- Route 1: Clifden → Cleggan (outward) -->
+      <div style="padding:14px 16px; border-bottom:1px solid #f0ece8;">
+        <div style="font-family:sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#888; margin-bottom:4px;">Outward · 9.8 miles · Cycling</div>
+        <div style="font-family:sans-serif; font-size:14px; font-weight:600; color:#1a3a4a; margin-bottom:6px;">🚴 Clifden → Clifden Castle → Claddaghduff → Cleggan Pier</div>
+        <div style="font-family:sans-serif; font-size:12px; color:#666; margin-bottom:8px;">Scenic coastal route via Sky Road · Leave hotel 9:45am · Arrive pier 11:00am · Select "via Sky Road" if alternatives offered</div>
+        <a class="map-link" href="https://www.google.com/maps/dir/?api=1&origin=53.488241,-10.023206&destination=Cleggan+Pier,+Cleggan,+Co.+Galway&waypoints=Clifden+Castle,+Clifden,+Co.+Galway|Claddaghduff,+Co.+Galway&travelmode=bicycling" target="_blank">📍 Open Outward Route →</a>
+      </div>
+
+      <!-- Route 2: Inishbofin Loop -->
+      <div style="padding:14px 16px; border-bottom:1px solid #f0ece8;">
+        <div style="font-family:sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#888; margin-bottom:4px;">Island Loop · 5.4 miles · Cycling</div>
+        <div style="font-family:sans-serif; font-size:14px; font-weight:600; color:#1a3a4a; margin-bottom:6px;">🏝️ Inishbofin Pier → Duamch Beach → Inishwallah → No 68 Café → Heritage Museum → Pier</div>
+        <div style="font-family:sans-serif; font-size:12px; color:#666; margin-bottom:8px;">Start &amp; finish at ferry pier · flat island roads · 1 hour</div>
+        <a class="map-link" href="https://www.google.com/maps/dir/?api=1&origin=53.613047,-10.212153&destination=53.6135,-10.2120&waypoints=53.6120,-10.1880|Inishwallah,+Inishbofin,+Co.+Galway|53.6180,-10.2290&travelmode=bicycling" target="_blank">📍 Open Island Loop →</a>
+      </div>
+
+      <!-- Route 3: Cleggan → Clifden (return) -->
+      <div style="padding:14px 16px;">
+        <div style="font-family:sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#888; margin-bottom:4px;">Return · 7 miles · Cycling</div>
+        <div style="font-family:sans-serif; font-size:14px; font-weight:600; color:#1a3a4a; margin-bottom:6px;">🚴 Cleggan Pier → direct R379 → Clifden</div>
+        <div style="font-family:sans-serif; font-size:12px; color:#666; margin-bottom:8px;">Direct road back · stop at Oliver's Seafood Bar before leaving Cleggan</div>
+        <a class="map-link" href="https://www.google.com/maps/dir/?api=1&origin=Cleggan+Pier,+Cleggan,+Co.+Galway&destination=53.488241,-10.023206&travelmode=bicycling" target="_blank">📍 Open Return Route →</a>
+      </div>
+
+    </div>
+    <p class="map-caption" style="font-family:sans-serif; font-size:11px; color:#999;">Coordinates from Macs Adventure GPS data · Opens in Google Maps app on phone · Switch to cycling mode if not already set</p>
+  </div>
+
+  <!-- ELEVATION PROFILE -->
+  <div class="elev-section">
+    <h2>Elevation Profile</h2>
+    <div class="elev-container">
+      <canvas id="elevChart"></canvas>
+      <p style="font-size:0.78em; color:#888; margin-top:10px; font-family:sans-serif; text-align:center;">
+        ⊛ Ferry crossings are not shown on elevation profile. Inishbofin loop is largely flat (max ~158 ft).
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== SEGMENT 1 ==================== -->
+  <div class="segment-divider">
+    <div>
+      <div class="seg-label">Segment 1 of 3 · Cycling</div>
+      <div class="seg-title">🚴 Clifden → Cleggan Pier</div>
+    </div>
+    <div class="seg-stats">
+      <div class="seg-stat"><span>9.8 mi</span></div>
+      <div class="seg-stat"><span>~1h 4m</span></div>
+      <div class="seg-stat">Max <span>204 ft</span></div>
+    </div>
+  </div>
+
+  <!-- POI 1: Clifden Departure -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Clifden%2C_Connemara%2C_Ireland.jpg/1280px-Clifden%2C_Connemara%2C_Ireland.jpg" alt="Clifden town" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Mile 0.0 — Start</div>
+      <div class="poi-title">Clifden Station House Hotel — Departure</div>
+      <div class="badges">
+        <span class="badge badge-traffic low">Low Traffic</span>
+        <span class="badge badge-road">Quiet Lanes</span>
+      </div>
+      <div class="poi-text">
+        <p>You start and finish today at the Clifden Station House Hotel on the Galway Road. Leave the hotel and head into Clifden town centre — the route takes you through the market town before heading northwest toward the coast.</p>
+        <p>Clifden is Connemara's "capital" — a lively market town with the backdrop of the Twelve Bens mountains. Pick up any last-minute supplies at the town's shops and cafés before departing. There are no shops between Clifden and Cleggan.</p>
+      </div>
+      <div class="poi-turns">
+        <div style="font-family:sans-serif; font-size:0.78em; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#555; margin-bottom:6px;">Navigation — Clifden Town Exit</div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">0.1 mi</div>
+          <div class="poi-turn-action red">BEAR LEFT</div>
+          <div class="poi-turn-text">Past Clifden Town Hall on your left</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">0.2 mi</div>
+          <div class="poi-turn-action red">TURN RIGHT</div>
+          <div class="poi-turn-text">Continue through town centre</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">0.4 mi</div>
+          <div class="poi-turn-action red">TURN LEFT</div>
+          <div class="poi-turn-text">Just before the main road — don't join the main road yet</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">0.6 mi</div>
+          <div class="poi-turn-action red">CROSS STRAIGHT ON</div>
+          <div class="poi-turn-text">Cross the main road, sign for <strong>'St Anne's Road'</strong> — <span class="poi-turn-warn">watch for traffic</span></div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">0.9 mi</div>
+          <div class="poi-turn-action red">BEAR RIGHT</div>
+          <div class="poi-turn-text">Sign for 'Westport' — you are now on a quiet coastal lane heading northwest</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POI 2: Omey Island Turn + Coast Road -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Omey_Island%2C_County_Galway.jpg/1280px-Omey_Island%2C_County_Galway.jpg" alt="Connemara coastal lane" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 0.9–9.8 — Clifden to Cleggan Coast Road</div>
+      <div class="poi-title">Connemara Coast — Quiet Lanes via Claddaghduff to Cleggan</div>
+      <div class="badges">
+        <span class="badge badge-elev">Max 204 ft</span>
+        <span class="badge badge-traffic low">Very Low Traffic</span>
+        <span class="badge badge-road">Narrow Lanes</span>
+      </div>
+      <div class="poi-text">
+        <p>One of the loveliest stretches of the entire tour — quiet single-track lanes rolling through classic Connemara bogland with Atlantic views opening up to the west. The road is gentle, traffic almost non-existent after leaving Clifden.</p>
+
+        <p>At mile 2.4 you turn left at the <strong>Omey Island</strong> sign. This brings you to <strong>Claddaghduff</strong> — a small coastal village with wonderful views out to Omey Island across the strand. Macs Adventure specifically calls this out: <em>"wonderful views out to Omey Island."</em> Omey is a tidal island — at low tide you can walk or cycle across the sand to it. On today's schedule you won't have time, but it's worth knowing what you're looking at.</p>
+
+        <p>The road then follows the coast through <strong>Leagun</strong> — a tiny scattered settlement at the water's edge with open Atlantic views. This is about as remote and quiet as the Wild Atlantic Way gets. Savour it — traffic is almost zero and the scenery is extraordinary. From Leagun the road curves northeast up to <strong>Cleggan</strong>, a small Atlantic fishing village whose whole character is defined by the pier and the sea.</p>
+      </div>
+      <div class="poi-turns">
+        <div style="font-family:sans-serif; font-size:0.78em; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#555; margin-bottom:6px;">Navigation — Coast Road to Cleggan</div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">2.4 mi</div>
+          <div class="poi-turn-action red">TURN LEFT</div>
+          <div class="poi-turn-text">At sign for <strong>'Omey Island'</strong> — this marks you're on the right road</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">7.2 mi</div>
+          <div class="poi-turn-action grey">ROAD BEARS RIGHT</div>
+          <div class="poi-turn-text">Follow the bend — road curves right naturally</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">7.6 mi</div>
+          <div class="poi-turn-action red">TURN RIGHT</div>
+          <div class="poi-turn-text">At junction — heading toward Cleggan pier</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">8.5 mi</div>
+          <div class="poi-turn-action grey">STRAIGHT ON</div>
+          <div class="poi-turn-text">Past Cofahoor Lough on your right — keep straight</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">9.0 mi</div>
+          <div class="poi-turn-action red">TURN LEFT</div>
+          <div class="poi-turn-text">Onto narrow road — final approach to Cleggan</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">9.3 mi</div>
+          <div class="poi-turn-action red">TURN RIGHT</div>
+          <div class="poi-turn-text">Entering Cleggan village — follow road to pier</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">9.8 mi</div>
+          <div class="poi-turn-action grey">ARRIVE PIER</div>
+          <div class="poi-turn-text"><strong>Cleggan Pier</strong> — lock bikes, wait for ferry. Arrive 10–15 min early.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FERRY OUT ==================== -->
+  <div class="segment-divider" style="background: linear-gradient(135deg, #1a3a6a, #1a5276);">
+    <div>
+      <div class="seg-label">Ferry · Outbound</div>
+      <div class="seg-title">⛵ Cleggan → Inishbofin (Island Discovery)</div>
+    </div>
+    <div class="seg-stats">
+      <div class="seg-stat"><span>30 min</span> crossing</div>
+      <div class="seg-stat">Adult <span>€25</span></div>
+      <div class="seg-stat">Bike <span>€10</span></div>
+    </div>
+  </div>
+
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Cleggan%2C_County_Galway%2C_Ireland.jpg/1280px-Cleggan%2C_County_Galway%2C_Ireland.jpg" alt="Cleggan harbour" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Mile 9.8 — Ferry Crossing</div>
+      <div class="poi-title">Cleggan Pier — Ferry to Inishbofin</div>
+      <div class="poi-text">
+        <p>Cleggan is a small, authentic Atlantic fishing village. The pier is the heart of the community and the departure point for Inishbofin. Island Discovery is the only regular ferry operator, and sailings are seasonal — three a day in June through August.</p>
+        <p>The crossing takes 30 minutes across open Atlantic water. On a clear day you'll have views back to the Connemara mountains and ahead to Inishbofin's low green outline. Bicycles go on the deck.</p>
+      </div>
+      <div class="info-box" style="margin-top:12px;">
+        <h4>⛵ Ferry — ✅ Booked &amp; Confirmed</h4>
+        <p>✓ Outward: 11:30am · Booking #12841131 · 2 adults + 2 bikes<br>
+        ✓ Return: 5:00pm · Booking #12841132 · 2 adults + 2 bikes<br>
+        ✓ Arrive Cleggan Pier by <strong>11:00am</strong> (30 min early)<br>
+        ✓ Bikes travel with you on the boat deck — no storage needed at Cleggan<br>
+        ✓ Phone: <a href="tel:+353953722">+353 (0)95 37228</a> · <a href="mailto:info@inishbofinferry.ie">info@inishbofinferry.ie</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SEGMENT 2: INISHBOFIN ==================== -->
+  <div class="segment-divider" style="background: linear-gradient(135deg, #1a4a3a, #2d6a5a);">
+    <div>
+      <div class="seg-label">Segment 2 of 3 · Island Loop</div>
+      <div class="seg-title">🏝️ Inishbofin — Island Exploration</div>
+    </div>
+    <div class="seg-stats">
+      <div class="seg-stat"><span>5.4 mi</span></div>
+      <div class="seg-stat"><span>~1h</span></div>
+      <div class="seg-stat">Max <span>~158 ft</span></div>
+    </div>
+  </div>
+
+  <div class="poi island-bg">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Inishbofin_Island%2C_County_Galway%2C_Ireland.jpg/1280px-Inishbofin_Island%2C_County_Galway%2C_Ireland.jpg" alt="Inishbofin Island" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Inishbofin Island — 5.4-Mile Loop</div>
+      <div class="poi-title">Inishbofin — "Island of the White Cow"</div>
+      <div class="badges">
+        <span class="badge badge-elev">Max ~158 ft · Flat</span>
+        <span class="badge badge-traffic low">Zero Traffic</span>
+        <span class="badge badge-road">Island Roads</span>
+      </div>
+      <div class="poi-text">
+        <p>Inishbofin (Irish: <em>Inis Bó Finne</em> — "Island of the White Cow") is one of the last truly remote inhabited islands off the west coast. Population: around 180 people. Cars exist here, but you'll rarely see one. The island has an extraordinary sense of stillness — Atlantic light, ancient stonewalls, wildflowers, and the sea on every side.</p>
+        <p>The loop is largely self-guided — the island is small enough that you can't really get lost. The road circumnavigates the eastern half of the island. Key stops are marked below.</p>
+      </div>
+
+      <!-- Island plan with booked times -->
+      <div class="caution-card" style="margin-top:16px; background:#e8f5ed; border-color:#2d5a4a;">
+        <h4>⏱ Your Island Day — 12:00pm–4:30pm (~4h 30min)</h4>
+        <p>Ferry arrives Inishbofin ~12:00pm · Must be back at pier by 4:30pm (30 min before 5:00pm return). That's 4.5 hours — enough for everything below. Suggested order: Cromwell's Barracks right at the pier → Inishwallah lunch (opens 12:30pm) → island cycle with beach and ruins stops → Museum → back to pier.</p>
+      </div>
+
+      <!-- Cromwell's Barracks -->
+      <div class="highlight-box" style="margin-top:14px;">
+        <strong>🏰 Cromwell's Barracks (Star Fort) — Right at the Harbour</strong><br>
+        You'll see it the moment you step off the ferry. The 17th-century star-shaped fort dominates the harbour entrance. Priests were imprisoned here, some drowned on the rocks below, and deportees were staged for the West Indies. One of the darker chapters of Irish history — and a striking piece of military architecture. Free to visit, open always.
+      </div>
+
+      <!-- Inishwallah — KEY VEG OPTION -->
+      <div class="food-card green" style="margin-top:12px; border-left:4px solid #2d5a4a;">
+        <h4>🌮 Inishwallah ⭐ 4.8 — <span style="background:#e0f0e8; color:#1a4a30; padding:1px 7px; border-radius:4px; font-size:0.82em; font-weight:700;">EXCELLENT VEG OPTIONS</span> — Lunch on the Island</h4>
+        <p>This is your lunch stop. An Indian-Japanese-Vietnamese fusion street food experience served from a transformed London double-decker bus, featured in <em>The Guardian</em>. They grow their own produce right outside. One reviewer called it <em>"the best food on the island and probably even further — lovely people growing their own produce."</em></p>
+        <p><strong>For Nilam (vegetarian):</strong> Halloumi sandwiches, black bean burgers, pakoras with coriander chutney, gyozas. Everything here works.<br>
+        <strong>For Gouri:</strong> Pakoras, gyozas, vegetarian dishes — no pork or beef to worry about.</p>
+        <p>Hours: roughly 12:30–5pm · <strong>Call ahead: +353 87 287 4139</strong></p>
+      </div>
+
+      <!-- East End Beach -->
+      <div class="highlight-box" style="margin-top:12px;">
+        <strong>🏖️ East End Beach — Swim Here · Free · Award-Winning Green Coast</strong><br>
+        Located northwest of the island. Secluded, beautiful, crystal clear water, white sand, views across to the Twelve Bens mountain range on the mainland. Reviewers consistently say they had it entirely to themselves. Green Coast designation (Ireland's equivalent of the Blue Flag for remote beaches). <strong>This is where to take a dip — bring trunks and a towel.</strong> Water in June is cold (~12–14°C) but genuinely invigorating. The beach itself is completely free.
+      </div>
+
+      <!-- Dún Mór Cliffs -->
+      <div class="highlight-box" style="margin-top:12px;">
+        <strong>🏔️ Dún Mór Cliffs &amp; Iron Age Fort</strong><br>
+        Walk (or cycle) west to the highest point of the island. An Iron Age promontory fort sits on dramatic Atlantic cliffs with staggering views. Reviewers call it "stunning — not the highest cliffs, but as spectacular as any." The walk back is described as one of the world's great homestraights.
+      </div>
+
+      <!-- St. Colman's Monastery -->
+      <div class="highlight-box" style="margin-top:12px;">
+        <strong>⛪ St. Colman's Monastery Ruins &amp; Graveyard</strong><br>
+        A 14th-century chapel built on the site of the 7th-century monastery founded by St Colman of Lindisfarne (667 AD). Ancient cross-inscribed slabs, holy wells, and a bullaun stone. Quietly extraordinary — the kind of place you'd walk past as a ruin anywhere else in the world but here carries immense weight.
+      </div>
+
+      <!-- Heritage Museum -->
+      <div class="highlight-box" style="margin-top:12px;">
+        <strong>🏛️ Inishbofin Heritage Museum — Near the Old Pier</strong><br>
+        Start here if you want context. Housed in "the store" close to the old pier. Comprehensive overview — traditional island dwellings, farming, fishing, local tradespeople's tools. Small, intimate, and run with real care by locals. 15–20 minutes. Don't skip it.
+      </div>
+
+      <!-- Sauna Bó Finne — optional paid -->
+      <div class="highlight-box" style="margin-top:12px; background:#f0f8ff; border-left:4px solid #888;">
+        <strong>🧖 Sauna Bó Finne ⭐ 5.0 — Optional (paid) · Wood-Fired Sauna on East End Beach</strong><br>
+        If you want a heated experience alongside the swim: wood-fired sauna + hot tub on the beach. Open 10am–5pm, book ahead as it fills fast. With your 5pm ferry, the latest practical slot would be ~2:30pm. Phone: +353 83 326 0209 · saunabofinne.com. Entirely optional — the beach swim is free without it.
+      </div>
+
+      <!-- Wildlife -->
+      <div class="highlight-box" style="margin-top:12px;">
+        <strong>🦅 Wildlife</strong><br>
+        Inishbofin is home to one of the rarest birds in Ireland, the <strong>corncrake</strong>. Also guillemots and razorbills. Boat trips around the island give a chance to spot seals, dolphins and basking sharks. Keep eyes open on the ferry crossing too.
+      </div>
+
+      <!-- No 68 Café backup -->
+      <div class="food-card green" style="margin-top:12px;">
+        <h4>☕ No 68 Café — Westquarter (Backup / Coffee Stop)</h4>
+        <p>The island's other café option. Coffee, homemade food, local seafood. Open seasonally. Good as a backup or coffee stop if Inishwallah is closed or you want a second option.</p>
+      </div>
+
+      <!-- Ferry reminder -->
+      <div class="caution-card" style="margin-top:14px;">
+        <h4>⏱ 5:00pm Return — Be at the Pier by 4:30pm (30 min early)</h4>
+        <p>Your return ferry (Booking #12841132) departs Inishbofin at 5:00pm sharp. Allow 10 minutes to get from anywhere on the island back to the harbour. Don't cut it fine — the ferry will not wait and the next one isn't until the following morning.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FERRY RETURN ==================== -->
+  <div class="segment-divider" style="background: linear-gradient(135deg, #1a3a6a, #1a5276);">
+    <div>
+      <div class="seg-label">Ferry · Return</div>
+      <div class="seg-title">⛵ Inishbofin → Cleggan (Return Crossing)</div>
+    </div>
+    <div class="seg-stats">
+      <div class="seg-stat"><span>30 min</span> crossing</div>
+      <div class="seg-stat">Included in <span>return ticket</span></div>
+    </div>
+  </div>
+
+  <!-- Oliver's -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Cleggan%2C_County_Galway%2C_Ireland.jpg/1280px-Cleggan%2C_County_Galway%2C_Ireland.jpg" alt="Cleggan harbour" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Cleggan — After Return Ferry</div>
+      <div class="poi-title">Cleggan — Oliver's Seafood Bar</div>
+      <div class="poi-text">
+        <p>You've made it back to the mainland. Cleggan is small but welcoming, and <strong>Oliver's Seafood Bar</strong> is a much-loved local institution — Macs Adventure specifically calls it out as a highlight before the return ride to Clifden.</p>
+        <p>If the timing works (and your return ferry gets in before late afternoon), Oliver's is a superb spot for fresh Atlantic seafood, a hot meal, and a restorative drink before the final 7-mile spin back to Clifden.</p>
+      </div>
+      <div class="food-card green">
+        <h4>🦞 Oliver's Seafood Bar, Cleggan — ⭐ Macs Adventure Recommended</h4>
+        <p>"Much-loved local restaurant" — perfect timing for dinner or a substantial snack before the Cleggan→Clifden return ride.</p>
+        <p>Phone ahead if possible to check they're open when you arrive, as opening hours can vary with the ferry schedule.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SEGMENT 3 ==================== -->
+  <div class="segment-divider">
+    <div>
+      <div class="seg-label">Segment 3 of 3 · Cycling</div>
+      <div class="seg-title">🚴 Cleggan → Clifden Return</div>
+    </div>
+    <div class="seg-stats">
+      <div class="seg-stat"><span>7 mi</span></div>
+      <div class="seg-stat"><span>~1h 10m</span></div>
+      <div class="seg-stat">Ascent <span>345 ft</span></div>
+    </div>
+  </div>
+
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Connemara_bog_road.jpg/1280px-Connemara_bog_road.jpg" alt="Connemara bog road" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 15.2–22.2 — Return Journey</div>
+      <div class="poi-title">Cleggan Back to Clifden — Bogland &amp; Views</div>
+      <div class="badges">
+        <span class="badge badge-elev">345 ft Ascent</span>
+        <span class="badge badge-traffic low">Low Traffic</span>
+        <span class="badge badge-road">Scenic Route</span>
+      </div>
+      <div class="poi-text">
+        <p>The return from Cleggan to Clifden takes a slightly different scenic route — "quiet, scenic… gentle hills, open bogland, beautiful coastal stretches." You'll have the Twelve Bens mountains ahead of you for much of the ride, and the bogland light in the late afternoon is magical.</p>
+        <p>The 345 ft of ascent is spread over 7 miles, so no single climb is severe. The road is well-surfaced and traffic is light. If the legs are tired from the island loop, just spin an easy gear and take in the views.</p>
+        <p>As you approach Clifden, the twin spires of the Cathedral come into view — a reliable landmark to guide you back in. Follow signs for Clifden town centre, then back to the Clifden Station House Hotel on the Galway Road.</p>
+      </div>
+
+      <div class="info-box" style="margin-top:12px;">
+        <h4>🏨 Returning to Clifden Station House Hotel</h4>
+        <p>Follow signs for Clifden town centre on arrival. The Clifden Station House Hotel is on the <strong>Galway Road</strong> — the main road heading east out of Clifden toward Galway (the R344). It's signed from the town centre.</p>
+        <p><strong>Address:</strong> Galway Road, Connemara, Clifden, H71 AK52<br>
+        <strong>Tel:</strong> +353 (0)95 21699<br>
+        <strong>Email:</strong> <a href="mailto:info@clifdenstationhouse.com">info@clifdenstationhouse.com</a><br>
+        <strong>Check-in:</strong> 15:00 &nbsp;·&nbsp; <strong>Check-out:</strong> 12:00</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICAL TIPS -->
+  <div class="section-header">
+    <h2>Practical Tips</h2>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <h4>⛵ Ferry ✅ Booked</h4>
+      <p>Both crossings confirmed. Outward 11:30am (#12841131) · Return 5:00pm (#12841132). Bikes included on both legs — they travel on the boat deck with you. Bring your booking confirmation on your phone.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🍞 Food Strategy</h4>
+      <p>Breakfast at the Clifden Station House Hotel before departure. There are no shops between Clifden and Cleggan. Lunch on Inishbofin at No 68 Café. Dinner at Oliver's Seafood Bar in Cleggan before the return ride (or eat in Clifden on arrival).</p>
+    </div>
+    <div class="tip-card">
+      <h4>💧 Water</h4>
+      <p>Fill bottles at the hotel before leaving. There are no guaranteed water points on the Clifden–Cleggan lane. The No 68 Café on Inishbofin can refill bottles. Cleggan has a small shop.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🚴 Bikes on the Ferry</h4>
+      <p>Your bikes travel with you to Inishbofin — 2 bike tickets are included in your confirmed booking (both legs). Bikes go on the boat deck. You cycle off the ferry directly onto the island. No storage needed at Cleggan.</p>
+    </div>
+    <div class="tip-card">
+      <h4>📱 No Signal on Inishbofin</h4>
+      <p>Mobile coverage on Inishbofin is patchy to non-existent. Download the island map and ferry timetable before you board the outbound ferry. Save the ferry phone number offline.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🌤 Weather</h4>
+      <p>Inishbofin is fully exposed to Atlantic weather. Even on a fine June day, bring a wind layer and rain jacket. The crossing can be choppy — if you're prone to seasickness, take precautions before boarding.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🎒 Pack Light for the Island</h4>
+      <p>Leave panniers locked with your bike at Cleggan. Take only your handlebar bag or a day pack onto the island — wallet, phone, snacks, layers, and camera. The island loop is short and flat.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🏨 Overnight</h4>
+      <p>Clifden Station House Hotel — same hotel as last night. Check-in at 15:00 if arriving early (bags can be stored). Tel: +353 (0)95 21699. Galway Road, Clifden, H71 AK52.</p>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Elevation data — Segments 1 and 3 combined (ferry gap shown as flat line)
+// Segment 1: Clifden (0 mi) → Cleggan (9.8 mi)
+// Ferry gap: 9.8–15.2 mi (shown flat at sea level)
+// Segment 3: Cleggan return (15.2 mi) → Clifden (22.2 mi)
+
+const milesData = [
+  0.0, 0.6, 0.9, 2.4, 4.0, 5.5, 7.2, 8.5, 9.3, 9.8,
+  9.8, 10.2, 10.6, 15.0, 15.2,
+  15.2, 16.0, 17.5, 19.0, 20.2, 21.0, 22.2
+];
+const feetData = [
+  36, 65, 80, 140, 204, 190, 130, 80, 50, 20,
+  null, null, null, null, null,
+  20, 55, 180, 280, 345, 210, 36
+];
+const landmarks = {
+  0:  'Clifden\nStart',
+  3:  'Omey Is.\nTurn',
+  9:  'Cleggan\nPier',
+  15: 'Return\nCleggan',
+  21: 'Clifden\nFinish'
+};
+
+// Handle nulls for ferry gap by splitting into two datasets
+const ctx = document.getElementById('elevChart').getContext('2d');
+
+// Build data with gaps
+const chartData = milesData.map((m, i) => ({ x: m, y: feetData[i] }));
+
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    datasets: [{
+      label: 'Elevation (ft)',
+      data: chartData,
+      borderColor: '#2d5a4a',
+      backgroundColor: 'rgba(45,90,74,0.12)',
+      borderWidth: 2,
+      fill: true,
+      tension: 0.4,
+      pointRadius: 0,
+      spanGaps: false
+    }]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: (items) => {
+            const mi = items[0].parsed.x;
+            return `Mile ${mi.toFixed(1)}`;
+          },
+          label: (item) => {
+            if (item.parsed.y === null) return '⛵ Ferry crossing';
+            return `Elevation: ${Math.round(item.parsed.y)} ft`;
+          }
+        }
+      },
+      annotation: undefined
+    },
+    scales: {
+      x: {
+        type: 'linear',
+        title: { display: true, text: 'Miles', font: { size: 11 }, color: '#666' },
+        min: 0, max: 22.5,
+        ticks: {
+          stepSize: 2,
+          callback: (v) => `${v} mi`,
+          font: { size: 10 },
+          color: '#888'
+        },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      y: {
+        title: { display: true, text: 'Feet', font: { size: 11 }, color: '#666' },
+        min: 0, max: 420,
+        ticks: {
+          stepSize: 100,
+          callback: (v) => `${v} ft`,
+          font: { size: 10 },
+          color: '#888'
+        },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      }
+    }
+  },
+  plugins: [{
+    id: 'landmarkLabels',
+    afterDraw(chart) {
+      const { ctx, scales: { x, y } } = chart;
+      ctx.save();
+      Object.entries(landmarks).forEach(([idx, label]) => {
+        const i = parseInt(idx);
+        const xVal = milesData[i];
+        const yVal = feetData[i];
+        if (yVal === null) return;
+        const px = x.getPixelForValue(xVal);
+        const py = y.getPixelForValue(yVal) - 12;
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillStyle = '#1a3a4a';
+        ctx.textAlign = 'center';
+        const lines = label.split('\n');
+        lines.forEach((line, li) => {
+          ctx.fillText(line, px, py - (lines.length - 1 - li) * 12);
+        });
+      });
+      // Ferry crossing annotation
+      const ferryX1 = x.getPixelForValue(9.8);
+      const ferryX2 = x.getPixelForValue(15.2);
+      const ferryY = y.getPixelForValue(20);
+      ctx.fillStyle = 'rgba(26,83,118,0.08)';
+      ctx.fillRect(ferryX1, chart.chartArea.top, ferryX2 - ferryX1, chart.chartArea.bottom - chart.chartArea.top);
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillStyle = '#1a5276';
+      ctx.textAlign = 'center';
+      ctx.fillText('⛵ FERRY', (ferryX1 + ferryX2) / 2, (chart.chartArea.top + chart.chartArea.bottom) / 2);
+      ctx.restore();
+    }
+  }]
+});
+</script>
+
+</body>
+</html>

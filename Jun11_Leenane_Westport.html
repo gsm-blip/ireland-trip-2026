@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4 – Leenane to Westport</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #f4f0eb; color: #2c2c2c; }
+
+  .hero {
+    background: linear-gradient(135deg, #1a3a4a 0%, #2d5a4a 50%, #1a3a4a 100%);
+    color: white; padding: 40px 32px 32px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Clew_Bay_from_Croagh_Patrick.jpg/1280px-Clew_Bay_from_Croagh_Patrick.jpg') center/cover no-repeat;
+    opacity: 0.28;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-back { display: inline-block; color: rgba(255,255,255,0.75); font-family: sans-serif; font-size: 12px; text-decoration: none; margin-bottom: 14px; letter-spacing: 0.5px; }
+  .hero h1 { font-size: 2.2em; font-weight: normal; letter-spacing: 1px; margin-bottom: 6px; }
+  .hero .subtitle { font-size: 1.1em; opacity: 0.85; margin-bottom: 20px; font-style: italic; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stat { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 10px 16px; min-width: 110px; }
+  .stat .label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; }
+  .stat .value { font-size: 1.2em; font-weight: bold; margin-top: 2px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+
+  .map-section { margin: 28px 0 0; }
+  .map-section h2, .elev-section h2, .section-header h2 {
+    font-size: 1.1em; text-transform: uppercase; letter-spacing: 2px; color: #555;
+    margin-bottom: 10px; border-bottom: 2px solid #2d5a4a; padding-bottom: 6px;
+  }
+  .map-wrap { border-radius: 10px; overflow: hidden; border: 2px solid #ccc; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+  .map-wrap iframe { display: block; width: 100%; height: 380px; border: none; }
+  .map-caption { font-size: 0.82em; color: #666; margin-top: 6px; font-style: italic; }
+  .map-link { display: inline-block; margin-top: 8px; background: #2d5a4a; color: white; padding: 7px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85em; font-family: sans-serif; }
+  .map-link:hover { background: #1a3a4a; }
+
+  .elev-section { margin: 28px 0 0; }
+  .elev-container { background: white; border-radius: 10px; padding: 20px; border: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  canvas { width: 100% !important; }
+
+  .section-header { margin: 36px 0 0; }
+
+  .verify-box {
+    background: #fff8e1; border: 1px solid #ffe082; border-left: 5px solid #f9a825;
+    border-radius: 8px; padding: 14px 18px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.88em; line-height: 1.65; color: #333;
+  }
+  .verify-box h4 { color: #7a4800; margin-bottom: 6px; font-size: 0.95em; }
+  .verify-box .ok { color: #2e7d32; font-weight: bold; }
+  .verify-box .flag { color: #c0392b; font-weight: bold; }
+
+  .warning-box {
+    background: #fbe9e7; border: 1px solid #ff8a65; border-left: 5px solid #d84315;
+    border-radius: 8px; padding: 14px 18px; margin: 20px 0;
+    font-family: sans-serif; font-size: 0.9em; line-height: 1.65; color: #333;
+  }
+  .warning-box h4 { color: #b71c1c; margin-bottom: 6px; font-size: 1em; }
+
+  .poi {
+    background: white; border-radius: 10px; margin: 18px 0;
+    border: 1px solid #ddd; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .poi-photo { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .poi-body { padding: 18px 20px; }
+  .poi-km { font-family: sans-serif; font-size: 0.75em; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #2d5a4a; margin-bottom: 4px; }
+  .poi-title { font-size: 1.35em; color: #1a3a4a; margin-bottom: 10px; }
+  .poi-text { line-height: 1.7; font-size: 0.95em; color: #333; }
+  .poi-text p { margin-bottom: 10px; }
+  .poi-text p:last-child { margin-bottom: 0; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .badge { font-family: sans-serif; font-size: 0.72em; padding: 3px 10px; border-radius: 12px; font-weight: 600; letter-spacing: 0.3px; }
+  .badge-elev { background: #e8f4e8; color: #2a6a2a; border: 1px solid #b0d8b0; }
+  .badge-road { background: #fff3e0; color: #7a4800; border: 1px solid #f0c070; }
+  .badge-traffic.low { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .badge-traffic.moderate { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; }
+  .badge-traffic.busy { background: #fce4ec; color: #880e4f; border: 1px solid #f48fb1; }
+
+  .food-card {
+    background: #fffbf0; border: 1px solid #e8d89a; border-left: 4px solid #e6a817;
+    border-radius: 8px; padding: 14px 18px; margin: 10px 0;
+    font-size: 0.93em; line-height: 1.65;
+  }
+  .food-card h4 { font-family: sans-serif; color: #7a4800; margin-bottom: 6px; font-size: 0.95em; }
+  .food-card p { color: #444; margin-bottom: 6px; }
+  .food-card p:last-child { margin-bottom: 0; }
+  .bathroom-note { display: inline-block; background: #e3f2fd; color: #0d47a1; border-radius: 10px; padding: 2px 10px; font-family: sans-serif; font-size: 0.78em; margin-left: 6px; }
+
+  .swim-card {
+    background: #e3f2fd; border: 1px solid #90caf9; border-left: 4px solid #1565c0;
+    border-radius: 8px; padding: 14px 18px; margin: 10px 0;
+    font-size: 0.93em; line-height: 1.65;
+  }
+  .swim-card h4 { font-family: sans-serif; color: #0d47a1; margin-bottom: 6px; font-size: 0.95em; }
+  .swim-card p { color: #444; margin-bottom: 6px; }
+  .swim-card p:last-child { margin-bottom: 0; }
+
+  .caution-card {
+    background: #fff3e0; border: 1px solid #ffcc80; border-left: 4px solid #e65100;
+    border-radius: 8px; padding: 12px 16px; margin: 10px 0;
+    font-family: sans-serif; font-size: 0.88em; color: #333; line-height: 1.6;
+  }
+  .caution-card h4 { color: #b71c1c; margin-bottom: 5px; }
+
+  .highlight-box {
+    background: #e8f4ee; border: 1px solid #a0c8b0; border-left: 4px solid #2d5a4a;
+    border-radius: 8px; padding: 12px 16px; margin-top: 12px;
+    font-family: sans-serif; font-size: 0.88em; color: #1a3a4a; line-height: 1.6;
+  }
+
+  .stops-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+  .stop-card { background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #a0c8b0; border-top: 4px solid #2d5a4a; font-size: 0.88em; line-height: 1.55; }
+  .stop-card h4 { font-family: sans-serif; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.5px; color: #2d5a4a; margin-bottom: 4px; }
+  .stop-card .stop-mi { font-family: sans-serif; font-size: 0.75em; color: #888; margin-bottom: 6px; }
+  .stop-card p { color: #444; }
+
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+  .tip-card { background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #ddd; font-size: 0.9em; line-height: 1.6; }
+  .tip-card h4 { font-family: sans-serif; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; color: #2d5a4a; margin-bottom: 6px; }
+  .tip-card p { color: #444; }
+
+  /* Inline turn decisions inside POI blocks */
+  .poi-turns { border-top: 1px solid #eee; margin-top: 14px; padding-top: 10px; }
+  .poi-turn-row { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; font-family: sans-serif; font-size: 0.84em; border-bottom: 1px dotted #eee; }
+  .poi-turn-row:last-child { border-bottom: none; }
+  .poi-turn-mi { font-weight: bold; color: #888; min-width: 50px; white-space: nowrap; padding-top: 1px; }
+  .poi-turn-action { font-weight: 800; min-width: 130px; white-space: nowrap; padding-top: 1px; }
+  .poi-turn-action.red { color: #c0392b; }
+  .poi-turn-action.grey { color: #888; }
+  .poi-turn-text { color: #444; flex: 1; line-height: 1.45; }
+  .poi-turn-warn { color: #c0392b; font-weight: 600; }
+  .cluster-label { display: inline-block; background: #c0392b; color: white; font-size: 0.75em; font-weight: bold; padding: 2px 8px; border-radius: 3px; margin: 6px 0 4px; font-family: sans-serif; letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <a href="index.html" class="hero-back">← All Guides</a>
+    <div style="font-family:sans-serif; font-size:0.78em; opacity:0.7; letter-spacing:1px; margin-bottom:4px;">WILD ATLANTIC WAY · DAY 4</div>
+    <h1>Leenane → Westport</h1>
+    <div class="subtitle">Thursday, 11 June 2026 &nbsp;·&nbsp; 28.8 miles &nbsp;·&nbsp; Moderate</div>
+    <div class="stats-row">
+      <div class="stat"><div class="label">Distance</div><div class="value">28.8 mi</div></div>
+      <div class="stat"><div class="label">Ascent</div><div class="value">971 ft</div></div>
+      <div class="stat"><div class="label">Descent</div><div class="value">860 ft</div></div>
+      <div class="stat"><div class="label">Max Elevation</div><div class="value">650 ft</div></div>
+      <div class="stat"><div class="label">Est. Ride Time</div><div class="value">3h 45m</div></div>
+      <div class="stat"><div class="label">Overnight</div><div class="value">Rosmo House, Rosbeg</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ROUTE AT A GLANCE -->
+  <div class="section-header" style="margin-top:28px;">
+    <h2>The Route at a Glance</h2>
+  </div>
+  <p style="margin-top:10px; line-height:1.8; font-size:0.95em; color:#444;">
+    <strong>Leenane Hotel</strong> → N59 west → cross fjord head into County Mayo → <strong>Aasleagh Falls</strong> → Bundorragha River valley → Mweelrea Mountains → <strong>Delphi</strong> → <strong>Doo Lough</strong> → turn east into Glenamurra Valley (no phone signal) → <strong>Tawnyard Lough</strong> → Sheeffry Pass Viewpoint → <strong>Sheeffry Pass Summit (650 ft)</strong> → long descent → Drummin → Aghagower lanes (incl. short bumpy track) → Croagh Patrick cycle path → <strong>Westport Harbour</strong> → <strong>Westport Town Centre</strong> (Glendenning Monument)
+  </p>
+
+  <!-- ROUTE VERIFICATION -->
+  <div class="verify-box">
+    <h4>✅ Route Verification — Checked Against Macs Adventure Turn-By-Turn Directions</h4>
+    <p><span class="ok">✓ All waypoints confirmed:</span> Leenane Hotel (mi 0) → cross fjord head, sign for Louisburgh, into Co. Mayo (mi 2.2) → Aasleagh Falls on right (mi 2.6) → bear right, leave Killary, follow Bundorragha River (mi 6.6) → Delphi Lodge straight on (mi 8.1) → Doo Lough shores (mi 8.9) → turn right blue cycle sign for Westport, Glenamurra Valley begins (mi 9.1) → climbing alongside Tawnyard Lough (mi 13.0) → viewpoint/rest area (mi 13.7) → Sheeffry Pass summit, bears left then descends (mi 14.2) → Drummin junction straight on (mi 17.6) → Aghagower main road crossing (mi 21.6) → bumpy vehicle track begins (mi 21.8) → rejoin tarmac (mi 22.2) → turn left down to main road (mi 22.6) → turn right onto main Westport road, heavy traffic (mi 22.7) → turn left sign for Owenwee (mi 22.9) → turn right blue cycle sign Westport (mi 23.0) → turn left at white cottage (mi 24.5) → join cycle path sign for Croagh Patrick (mi 25.4) → turn right sign for Westport Harbour (mi 25.8) → entering Westport, bears left (mi 27.5) → bears right past bars and restaurants (mi 27.9) → straight on, descending town centre (mi 28.6) → Glendenning Monument finish (mi 28.9).</p>
+    <p><span class="flag">⚠ Start point note:</span> The tour operator's turn-by-turn begins "at the end of the lane from Portfinn Lodge." From the <strong>Leenane Hotel</strong>, simply exit, pass through the village, and follow the sign for <strong>Westport (N59)</strong> — you're on route within a few hundred metres.</p>
+    <p><span class="flag">⚠ No food en route:</span> The operator is explicit — <strong>nowhere to stop for food or refreshments</strong> for the entire 28.8 miles. This is the most remote day of the tour. Pack everything before leaving the hotel.</p>
+  </div>
+
+  <!-- RECOMMENDED STOPS -->
+  <div class="section-header">
+    <h2>⭐ Recommended Stops</h2>
+  </div>
+  <div class="stops-grid">
+    <div class="stop-card">
+      <h4>🏊 Aasleagh Falls Swim</h4>
+      <div class="stop-mi">Mile 2.6</div>
+      <p>The tour operator's own recommendation: "a dip in the pool under Aasleagh Falls is very refreshing." Clean, accessible river pool — the one designated swim of the day.</p>
+    </div>
+    <div class="stop-card">
+      <h4>🪦 Doo Lough Memorial</h4>
+      <div class="stop-mi">Mile 8.9</div>
+      <p>Stop and read the stone memorial to the 1849 Famine victims who died on this road. One of the most haunting and important sites on the entire Wild Atlantic Way.</p>
+    </div>
+    <div class="stop-card">
+      <h4>🏔️ Sheeffry Pass Viewpoint</h4>
+      <div class="stop-mi">Mile 13.7</div>
+      <p>The only official rest area on the entire route. Spectacular view over Tawnyard Lough. Have lunch here — it's the last comfortable stop before Westport.</p>
+    </div>
+    <div class="stop-card">
+      <h4>🎵 Matt Molloy's Pub</h4>
+      <div class="stop-mi">Westport · Evening</div>
+      <p>Owned by The Chieftains flautist Matt Molloy. One of Ireland's most celebrated trad music pubs. Live sessions most summer evenings. Bridge Street, Westport.</p>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-section">
+    <h2>Route Map</h2>
+    <div class="map-wrap">
+      <iframe
+        src="https://www.openstreetmap.org/export/embed.html?bbox=-9.92%2C53.55%2C-9.44%2C53.82&amp;layer=cyclemap"
+        title="Day 4 route map: Leenane to Westport">
+      </iframe>
+    </div>
+    <div class="map-caption">CyclOSM layer — Leenane is bottom-left; Westport is top-right. Route passes through Doo Lough and over Sheeffry Pass (centre-left).</div>
+    <a class="map-link" href="https://www.google.com/maps/dir/Leenane+Hotel,+Leenane,+Co.+Galway,+Ireland/Aasleagh+Falls,+Co.+Mayo,+Ireland/Delphi+Lodge,+Co.+Mayo,+Ireland/Doo+Lough,+Co.+Mayo,+Ireland/Murrisk,+Co.+Mayo,+Ireland/Rosmo+House,+Rosbeg,+Westport,+Co.+Mayo,+Ireland" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+  </div>
+
+  <!-- ELEVATION PROFILE -->
+  <div class="elev-section">
+    <h2>Elevation Profile</h2>
+    <div class="elev-container">
+      <canvas id="elevChart" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- FOOD WARNING -->
+  <div class="section-header">
+    <h2>⚠️ Food & Water — Pack Everything in Leenane</h2>
+  </div>
+
+  <div class="warning-box">
+    <h4>⚠️ Two Food Stops — But 17 Remote Miles in Between</h4>
+    <p>The operator says "nowhere for food en route" — that's an overstatement. There are <strong>two real stops</strong>: <strong>Delphi Lodge</strong> (mi 8.1, lunch 12–4pm) and <strong>Campbell's at the Reek</strong>, Murrisk (mi ~25, pub food). The wilderness between them (Sheeffry Pass, Glenamurra Valley) is genuinely 17 miles with nothing — no phone signal either. Pack a full lunch and snacks regardless.</p>
+  </div>
+
+  <div class="poi" style="border-left: 4px solid #2d5a4a;">
+    <div class="poi-body">
+      <div class="poi-km">Before You Leave · Leenane Hotel</div>
+      <div class="poi-title">Stocking Up Before the Ride</div>
+      <div class="poi-text">
+        <p>You will get B&amp;B breakfast at the Leenane Hotel — eat a full breakfast, it needs to carry you 28+ miles. The evening before, ask the hotel whether they can prepare a <strong>packed lunch</strong>; many B&amp;Bs and small hotels along this route will do this on request.</p>
+        <p>The <strong>Sheep &amp; Wool Centre</strong> in the village has a small café and may have snacks/drinks available from around 9am. That's likely your only option outside the hotel itself.</p>
+        <p>Aim to carry: 2 litres of water minimum, snacks for the remote section (bananas, nuts, energy bars). You can get a proper lunch at <strong>Delphi Lodge</strong> (mi 8.1) if you time it right — but don't count on that alone; carry backup in case you arrive before noon.</p>
+        <p>🚽 <strong>Last bathrooms</strong> before the wilderness are at the hotel. Next confirmed facilities are at Campbell's pub, Murrisk (mi ~25).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUTE POIs -->
+  <div class="section-header">
+    <h2>Points of Interest Along the Route</h2>
+  </div>
+
+  <!-- 1: Leenane to Aasleagh Falls -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Killary_Harbour_-_geograph.org.uk_-_1432681.jpg/1280px-Killary_Harbour_-_geograph.org.uk_-_1432681.jpg" alt="Killary Fjord head, Leenane" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 0–2.2 · Start</div>
+      <div class="poi-title">Leenane & The Head of Killary Fjord</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat, 14–20 ft</span>
+        <span class="badge badge-road">🛣️ N59 main road, moderate width</span>
+        <span class="badge badge-traffic moderate">🚗 Moderate — N59 tourist traffic</span>
+      </div>
+      <div class="poi-text">
+        <p>Exit the Leenane Hotel and pass through the village following signs for <strong>Westport (N59)</strong>. The road initially heads east along the N59, the same road you arrived on yesterday. At km 3.6 (mi 2.2) you turn <strong>left</strong> off the main road following the sign for <strong>"Louisburgh"</strong> — this is the crossing point at the very tip of Killary Fjord, over the short bridge on the River Erriff.</p>
+        <p>This is also the moment you cross the <strong>county border from Galway into Mayo</strong>. The transition is subtle but real: the landscape almost immediately becomes more mountainous, the roads narrower, and the sense of remoteness deeper. Ahead of you, the enormous bulk of the <strong>Mweelrea Mountains</strong> fills the horizon — Mayo's highest peak at 814m (2,671 ft), rising almost sheer from the valley floor. These mountains are composed of ancient Ordovician rocks laid down roughly 460 million years ago on the floor of a tropical sea.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 0.0</div>
+          <div class="poi-turn-action grey">▶ START</div>
+          <div class="poi-turn-text">Exit hotel through village — pick up <strong>N59 westbound</strong>, sign for Westport</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 2.2</div>
+          <div class="poi-turn-action red">← TURN LEFT</div>
+          <div class="poi-turn-text">Leave the N59 — cross bridge at fjord head following sign for <strong>'Louisburgh'</strong>. You enter County Mayo here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2: Aasleagh Falls -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Aasleagh_Falls_-_geograph.org.uk_-_1014099.jpg/1280px-Aasleagh_Falls_-_geograph.org.uk_-_1014099.jpg" alt="Aasleagh Falls" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Mile 2.6 · ⭐ Stop Here</div>
+      <div class="poi-title">Aasleagh Falls — Swim in the Pool</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat, ~30 ft</span>
+        <span class="badge badge-road">🛣️ Quiet country road</span>
+        <span class="badge badge-traffic low">🚗 Very light traffic</span>
+      </div>
+      <div class="poi-text">
+        <p>On your <strong>right</strong>, about 200 metres off the road, the <strong>River Erriff</strong> tumbles over a broad stepped cascade into a beautiful clear pool before continuing into Killary Fjord. The River Erriff drains the Partry Mountains to the east and is one of the premier salmon rivers in the west of Ireland — in late summer and autumn, you can watch Atlantic salmon leaping the falls in one of nature's great spectacles. In June the river runs clear and full.</p>
+        <p>The falls aren't a sheer vertical drop but a wide, stepped cascade over pale quartzite rock, creating a pool of clean, cold, swiftly circulating water at the base. This is a <strong>proper natural swim spot</strong> — accessible, safe, and genuinely exhilarating. The tour operator's own notes state: <em>"If you need a bit of a wake-up call in the morning then taking a dip in the pool under Aasleagh Falls is very refreshing."</em></p>
+      </div>
+      <div class="swim-card">
+        <h4>🏊 YES — Stop for a Swim Here</h4>
+        <p>This is the confirmed swim stop for today — the exact opposite of Lough Ballynakill (yesterday). The pool below the falls is clean, accessible, and energising. Water temperature in June: approximately <strong>14–16°C (57–61°F)</strong> — cold but invigorating.</p>
+        <p>Park bikes at the roadside; follow the short path (2–3 minutes) to the base of the falls. Wear your swim kit under your cycling gear or change quickly at the water's edge. Allow <strong>15–20 minutes</strong> for the full stop. It's an ideal way to wake up before a long day in the saddle.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3: Bundorragha River & Delphi -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Doolough_Valley_-_geograph.org.uk_-_1427381.jpg/1280px-Doolough_Valley_-_geograph.org.uk_-_1427381.jpg" alt="Doolough Valley and Mweelrea" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 6.6–8.1 · Delphi</div>
+      <div class="poi-title">Bundorragha River & Delphi Valley</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Gently climbing, 50–60 ft</span>
+        <span class="badge badge-road">🛣️ Quiet valley road, narrow</span>
+        <span class="badge badge-traffic low">🚗 Very light traffic</span>
+      </div>
+      <div class="poi-text">
+        <p>At km 10.6 (mi 6.6) the road bears right and leaves Killary, now following the <strong>Bundorragha River</strong> northward into the mountains. The valley narrows, the walls steepen, and the scale of the landscape grows. Mweelrea dominates to the west — a truly immense mountain, its flanks dropping almost straight into the valley at gradients that would exhaust any walker. On your right, streams cascade down from the Sheeffry Hills.</p>
+        <p>At km 13.1 (mi 8.1) you pass <strong>Delphi Lodge</strong> — a Georgian sporting estate built around 1830 for the 2nd Marquess of Sligo, who named it "Delphi" apparently because the remote mountain setting reminded him of the Greek oracle's valley. It's a romantic stretch of imagination, but the name stuck. Today it operates as a luxury fishing and adventure retreat.</p>
+        <p>The <strong>Doolough Valley</strong> that you're riding through is regularly cited as one of the most dramatic valleys in Ireland. Lonely Planet once described this area as "a swath of moorland… miles away from any significant population, allowing you to set about the serious business of relaxing." Savour the emptiness — you'll have few other riders and little traffic for the next 15 miles.</p>
+      </div>
+      <div class="food-card" style="background:#f0f8f0; border-color:#a0c8a0; border-left-color:#2d5a4a; margin-top:12px;">
+        <h4>🍽️ ⭐ Delphi Lodge — Lunch for Non-Residents <span class="bathroom-note">🚻 Facilities here</span></h4>
+        <p><strong>Open to the public daily, 12:00 noon – 4:00 pm.</strong> No reservation needed, though you can call ahead: <a href="tel:+353954222">+353 95 42222</a>. Menu includes Connemara Lamb Stew, Delphi Lodge Fish & Chips, gourmet sourdough sandwiches, coffee and homemade scones.</p>
+        <p>This is a genuine lunch stop in a stunning setting — a Georgian sporting lodge overlooking the Bundorragha River with Mweelrea rising behind it. If you leave Leenane around 9am, you'll arrive here around 11am — a touch early for lunch. Consider a 30-min swim stop at Aasleagh Falls to slow your pace, or carry a snack to bridge the gap.</p>
+        <p><em>After Delphi Lodge there is genuinely nothing until Murrisk (17 miles). This is your last chance for a hot meal before the remote section.</em></p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 6.6</div>
+          <div class="poi-turn-action red">↗ BEAR RIGHT</div>
+          <div class="poi-turn-text">Stay on road as it leaves Killary and follows the <strong>Bundorragha River</strong> northward. Don't veer left.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 8.1</div>
+          <div class="poi-turn-action grey">↑ STRAIGHT ON</div>
+          <div class="poi-turn-text">Continue straight past <strong>Delphi Lodge</strong> on your left.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4: Doo Lough & The Famine Tragedy -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Doo_Lough_-_geograph.org.uk_-_1397832.jpg/1280px-Doo_Lough_-_geograph.org.uk_-_1397832.jpg" alt="Doo Lough, County Mayo" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 8.9–9.1 · ⭐ KEY STOP</div>
+      <div class="poi-title">Doo Lough — The Famine Memorial</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Flat, ~50 ft</span>
+        <span class="badge badge-road">🛣️ Narrow valley road</span>
+        <span class="badge badge-traffic low">🚗 Very light — remote</span>
+      </div>
+      <div class="poi-text">
+        <p><em>Doo Lough</em> — from the Irish <em>Dubh Loch</em>, meaning <strong>"Black Lake"</strong> — is a long, deep lake pressed between the Sheeffry Hills and the lower slopes of Mweelrea. Cold, still, and very dark, it carries one of the heaviest histories in the west of Ireland.</p>
+        <p>In <strong>March 1849</strong>, at the height of the Great Famine, hundreds of starving people from the villages around Louisburgh — estimates range from 400 to 600 men, women, and children — walked through freezing conditions to <strong>Delphi Lodge</strong> (the estate you just passed) to petition the Poor Law Guardians for famine relief. The Guardians were dining inside the lodge. They made the desperate crowd wait outside overnight in cold rain. The next morning, they were told to go to Louisburgh to make their application — and sent away empty-handed.</p>
+        <p>On the return journey alongside this lake, exhausted, frozen, and starving, people began to collapse and die on the road. The exact death toll is unknown, but many dozens perished — their bodies found along the lakeshore in the days that followed. A <strong>simple stone memorial</strong> now stands near the water's edge. Each year in late May, an annual <em>Doo Lough Famine Walk</em> retraces the same terrible route in silence.</p>
+        <p>Stop briefly here. The dark water, empty mountains, and silence make it one of the most powerful places you will visit on this entire journey.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 9.1</div>
+          <div class="poi-turn-action red">→ TURN RIGHT</div>
+          <div class="poi-turn-text">Turn right at junction following the <strong>blue cycle sign for 'Westport'</strong> — Glenamurra Valley begins. <span class="poi-turn-warn">Phone signal lost from here.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5: Glenamurra Valley -->
+  <div class="poi">
+    <div class="poi-body">
+      <div class="poi-km">Miles 9.1–13.0 · Glenamurra</div>
+      <div class="poi-title">Glenamurra Valley — 5 Miles of Wild Solitude</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Steadily climbing, 55–330 ft</span>
+        <span class="badge badge-road">🛣️ Narrow single-track — "wonderfully deserted"</span>
+        <span class="badge badge-traffic low">🚗 Virtually no traffic</span>
+      </div>
+      <div class="poi-text">
+        <p>At km 14.6 (mi 9.1) you turn right onto a quiet road following the blue cycle sign for Westport — beginning 8km (5 miles) through Glenamurra Valley. The tour operator describes it as a "wonderfully deserted road," and it is precisely that. Blanket bog, rough grass, rocky hillsides, streams, and sheep. The only sounds are wind and water.</p>
+        <p><strong>There is no phone signal through Glenamurra</strong> — the operator notes this specifically as a safety consideration. Download your offline maps the night before. If you encounter a mechanical problem, a fall, or any emergency in this valley, you are some distance from help. This is also why carrying food, water, and a basic repair kit matters enormously today.</p>
+        <p>The road climbs steadily throughout this section. The <strong>Sheeffry Hills</strong> to your north are ancient quartzite — the same hard, pale, ice-resistant rock that forms the Twelve Bens you saw from Day 3. At their highest they reach 770m, though the pass you'll cross is far more forgiving. The ascent is gradual and very rideable; it rewards patience with increasingly dramatic views.</p>
+      </div>
+      <div class="caution-card">
+        <h4>📵 No Phone Signal — Prepare Offline</h4>
+        <p>Download an offline map (Maps.me, Google Maps offline, or Komoot) before leaving Leenane. The tour operator explicitly flags this stretch as remote with no phone coverage. Tell someone your route.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6: Tawnyard Lough & Sheeffry Pass -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Tawnyard_Lough_-_geograph.org.uk_-_1427291.jpg/1280px-Tawnyard_Lough_-_geograph.org.uk_-_1427291.jpg" alt="Tawnyard Lough and Sheeffry Hills" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 13.0–14.2 · ⭐ KEY STOP</div>
+      <div class="poi-title">Tawnyard Lough & Sheeffry Pass — The Summit</div>
+      <div class="badges">
+        <span class="badge badge-elev">📈 Summit: 650 ft — biggest climb of the day</span>
+        <span class="badge badge-road">🛣️ Narrow mountain road</span>
+        <span class="badge badge-traffic low">🚗 Very light</span>
+      </div>
+      <div class="poi-text">
+        <p>At km 21 (mi 13.0) the road steepens alongside <strong>Tawnyard Lough</strong> — a glacial lake cupped in the Sheeffry Hills, formed when the retreating ice sheet left a hollow in the bedrock around 12,000 years ago. Its still, dark surface reflects the surrounding peaks. The climb here is the steepest on today's route; gear down early and spin steadily rather than grinding.</p>
+        <p>At km 22.1 (mi 13.7) you reach the <strong>official viewpoint and rest area</strong> on your right — the only marked rest stop on the entire 28.8-mile route. Stop here. The view back over Tawnyard Lough toward Mweelrea and the Doolough Valley is magnificent. This is the moment to eat your lunch and fill up on calories before the descent.</p>
+        <p>A short distance further, at km 22.8 (mi 14.2), the road <strong>bears left at the top of Sheeffry Pass</strong> — the summit at <strong>650 ft (198m)</strong>. Then begins a long, rewarding descent. The tour operator's caution here is important: <em>"Take good care to control your speed as there can be loose gravel on parts of the road and there are some blind corners that may conceal approaching vehicles."</em> Feather your brakes, sit back in the saddle, and enjoy the views — don't let gravity take over through the blind bends.</p>
+      </div>
+      <div class="caution-card">
+        <h4>⚠️ Descent Warning — Loose Gravel & Blind Corners</h4>
+        <p>After the pass summit, the descent is long and winding. Loose gravel on sections, blind corners. Control your speed deliberately — the descent lasts several miles and you'll be tired. Arriving at Westport late is better than not arriving.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 14.2</div>
+          <div class="poi-turn-action red">↖ BEAR LEFT</div>
+          <div class="poi-turn-text">At the <strong>top of Sheeffry Pass (650 ft)</strong> the road bears left — then the long descent begins.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7: Descent & Rural Lanes -->
+  <div class="poi">
+    <div class="poi-body">
+      <div class="poi-km">Miles 14.2–22.9 · Descent & Lanes</div>
+      <div class="poi-title">The Long Descent — Drummin, Aghagower & The Back Lanes</div>
+      <div class="badges">
+        <span class="badge badge-elev">📉 Long descent, 650→100 ft</span>
+        <span class="badge badge-road">🛣️ Mix: mountain road, quiet lanes, bumpy track</span>
+        <span class="badge badge-traffic busy">🚗 One busy junction at mi 22.7</span>
+      </div>
+      <div class="poi-text">
+        <p>The long descent from Sheeffry winds through increasingly pastoral landscape — bog gives way to fields, hedgerows replace open hillside. At km 28.4 (mi 17.6) you pass straight through the small hamlet of <strong>Drummin</strong>. The countryside becomes gentle and green, familiar Irish farming country.</p>
+        <p>At km 35.1 (mi 21.8) the route turns onto what the operator calls a <strong>"bumpy vehicle track"</strong> for about 0.4 miles before rejoining tarmac. Take it slowly; walk it if the surface is too rough for your tyres. You're back on tarmac within minutes.</p>
+        <p>At km 36.4 (mi 22.6) you descend to the <strong>main road toward Westport</strong>. The operator's warning here: traffic can be <em>"heavy and fast moving."</em> Look both ways carefully. You're only on this road for about 300 metres before turning left at km 36.7 (mi 22.9) onto quiet back roads again. Follow the blue cycle signs for Westport through the lanes.</p>
+        <p>These back lanes pass through <strong>Aghagower</strong> — a small village with an ancient monastic site. A ruined 10th-century <strong>round tower</strong> and early Christian church remains stand here, associated with St. Patrick who is said to have rested at Aghagower on his way to climb Croagh Patrick. The sacred mountain is now very close.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 17.6</div>
+          <div class="poi-turn-action grey">↑ STRAIGHT ON</div>
+          <div class="poi-turn-text">Continue straight at the junction in <strong>Drummin</strong> hamlet.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 21.6</div>
+          <div class="poi-turn-action grey">↑ STRAIGHT OVER</div>
+          <div class="poi-turn-text">Cross straight over the main road junction — sign for <strong>'Aghagower'</strong>.</div>
+        </div>
+        <div class="poi-turn-row" style="padding-top:8px;">
+          <div class="poi-turn-mi"></div>
+          <div class="poi-turn-action" style="grid-column:span 2;"><div class="cluster-label">⚠️ NAVIGATION CLUSTER — 7 TURNS IN 1.5 MILES</div></div>
+          <div class="poi-turn-text"></div>
+        </div>
+        <div class="poi-turn-row" style="background:#fff5f5; border-radius:4px; padding:5px 4px;">
+          <div class="poi-turn-mi">mi 21.8</div>
+          <div class="poi-turn-action red">← TURN LEFT</div>
+          <div class="poi-turn-text">Turn left at the split — route becomes a <strong>bumpy vehicle track</strong>.</div>
+        </div>
+        <div class="poi-turn-row" style="background:#fff5f5; border-radius:4px; padding:5px 4px;">
+          <div class="poi-turn-mi">mi 22.2</div>
+          <div class="poi-turn-action grey">↑ STRAIGHT ON</div>
+          <div class="poi-turn-text">Continue straight to rejoin the <strong>tarmac lane</strong>.</div>
+        </div>
+        <div class="poi-turn-row" style="background:#fff5f5; border-radius:4px; padding:5px 4px;">
+          <div class="poi-turn-mi">mi 22.5</div>
+          <div class="poi-turn-action red">← TURN LEFT</div>
+          <div class="poi-turn-text">Turn left at the split — head <strong>downhill</strong> toward main road.</div>
+        </div>
+        <div class="poi-turn-row" style="background:#fff5f5; border-radius:4px; padding:5px 4px;">
+          <div class="poi-turn-mi">mi 22.6</div>
+          <div class="poi-turn-action red">→ TURN RIGHT</div>
+          <div class="poi-turn-text">Join the <strong>main road toward Westport</strong>. <span class="poi-turn-warn">Heavy, fast traffic — look both ways carefully.</span></div>
+        </div>
+        <div class="poi-turn-row" style="background:#fff5f5; border-radius:4px; padding:5px 4px;">
+          <div class="poi-turn-mi">mi 22.8</div>
+          <div class="poi-turn-action red">← TURN LEFT</div>
+          <div class="poi-turn-text">Leave main road — sign for <strong>'Owenwee'</strong>. Only 200m on the main road.</div>
+        </div>
+        <div class="poi-turn-row" style="background:#fff5f5; border-radius:4px; padding:5px 4px;">
+          <div class="poi-turn-mi">mi 23.0</div>
+          <div class="poi-turn-action red">→ TURN RIGHT</div>
+          <div class="poi-turn-text">Turn right — <strong>blue cycle sign for Westport</strong>. Cluster ends here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8: Croagh Patrick -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Croagh_Patrick_from_Murrisk.jpg/1280px-Croagh_Patrick_from_Murrisk.jpg" alt="Croagh Patrick from Murrisk" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Visible from ~Mile 18 · Cycle Path at Mile 25.4</div>
+      <div class="poi-title">Croagh Patrick — Ireland's Holy Mountain</div>
+      <div class="badges">
+        <span class="badge badge-elev">📉 Gently descending, 55–35 ft</span>
+        <span class="badge badge-road">🛣️ Designated cycle path</span>
+        <span class="badge badge-traffic low">🚗 Light — cycle path</span>
+      </div>
+      <div class="poi-text">
+        <p>The distinctive quartzite cone of <strong>Croagh Patrick</strong> (764m / 2,507 ft) comes into view from afar as you descend from Sheeffry and has been growing on the horizon for miles. It looks exactly like a sacred mountain should — a near-perfect pyramid shape, isolated, rising sharply above the surrounding lowlands and Clew Bay beyond. It has been venerated since pre-Christian times.</p>
+        <p>In <strong>441 AD</strong>, St. Patrick is said to have climbed to the summit and fasted for 40 days during Lent, following the biblical tradition of Moses and Christ. He is also credited with banishing all snakes from Ireland while standing at the top — geologically accurate (Ireland is indeed snake-free), though the Ice Age rather than Patrick's prayers is the likelier explanation. The pilgrimage tradition has continued unbroken for over 1,500 years.</p>
+        <p><strong>Reek Sunday</strong> — the last Sunday of July — draws up to 30,000 pilgrims to the mountain, many climbing barefoot in the dark before dawn. It remains one of Europe's largest pilgrimage events. In June you'll see the path clearly on the mountain's flank and perhaps a few walkers, but none of the July crowds.</p>
+        <p>At km 40.9 (mi 25.4) you join the <strong>cycle path following the sign for "Croagh Patrick"</strong>, which carries you past the mountain's base and along toward Westport Harbour. The path is well-surfaced and the views are outstanding.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 24.5</div>
+          <div class="poi-turn-action red">← TURN LEFT</div>
+          <div class="poi-turn-text">Turn left at the junction — your landmark is the <strong>white cottage</strong> on the corner.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 25.4</div>
+          <div class="poi-turn-action red">← TURN LEFT</div>
+          <div class="poi-turn-text">Just beyond the graveyard — cross the road and join the <strong>cycle path, turning left</strong>. Follow sign for <strong>'Croagh Patrick'</strong>.</div>
+        </div>
+      </div>
+      <div class="food-card" style="background:#f0f8f0; border-color:#a0c8a0; border-left-color:#2d5a4a; margin-top:12px;">
+        <h4>🍺 Campbell's at the Reek — Pub Food at Murrisk <span class="bathroom-note">🚻 Facilities here</span></h4>
+        <p><strong>Right on the route at the foot of Croagh Patrick, Murrisk.</strong> A much-loved family pub open for over 200 years, with outstanding views of Clew Bay from the beer garden. The Misunderstood Heron now runs the kitchen here with a seasonal, locally-sourced menu. Bar food including soups, sandwiches, and hot plates. Well worth a 20-minute stop — this is your first sit-down rest point since Delphi, 17 miles ago.</p>
+        <p><em>Note: Campbell's is right beside the Croagh Patrick car park, just after the cycle path joins the road toward the Harbour (around mi 25.4–25.8). Look for it on your left as you pass the mountain's base.</em></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9: Clew Bay & Westport Harbour -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Clew_Bay_-_geograph.org.uk_-_1414889.jpg/1280px-Clew_Bay_-_geograph.org.uk_-_1414889.jpg" alt="Clew Bay, County Mayo" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 25.8–27.5 · ⭐ HIGHLIGHT</div>
+      <div class="poi-title">Clew Bay & Westport Harbour — The Pirate Queen's Bay</div>
+      <div class="badges">
+        <span class="badge badge-elev">📉 Flat, 30–20 ft</span>
+        <span class="badge badge-road">🛣️ Quiet harbour road</span>
+        <span class="badge badge-traffic low">🚗 Light — follow the water's edge</span>
+      </div>
+      <div class="poi-text">
+        <p>At km 41.6 (mi 25.8) you turn right toward Westport Harbour and suddenly the landscape opens into one of Ireland's most extraordinary seascapes. <strong>Clew Bay</strong> spreads before you — a vast, sheltered inlet studded with hundreds of small rounded islands, Croagh Patrick rising behind, the Atlantic horizon ahead.</p>
+        <p>The islands are <strong>drowned drumlins</strong> — egg-shaped mounds of glacial sediment deposited across the bay floor by the retreating ice sheet, submerged when sea levels rose after the Ice Age. Only their rounded tops remain above water, creating an almost surreal patchwork of islets. Local tradition holds that they number <strong>365 — one for each day of the year</strong>. The actual count is closer to 100, but the abundance is real.</p>
+        <p>This is the bay of <strong>Grace O'Malley</strong> (<em>Gráinne Mhaol</em>), the legendary "Pirate Queen of Connacht" (c.1530–c.1603). She commanded a fleet of galleys from her stronghold at Rockfleet Castle a few miles up the coast, controlling the maritime trade of the entire west of Ireland. So powerful was she that she sailed to Greenwich in 1593 to meet <strong>Queen Elizabeth I face-to-face</strong> — reportedly conversing in Latin, as neither spoke the other's language. Westport House, visible as you enter town, stands on the ruins of one of her castles.</p>
+        <p>Follow the water's edge — the final miles into Westport are flat, beautiful, and deeply satisfying after the hills of the day.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 25.8</div>
+          <div class="poi-turn-action red">→ TURN RIGHT</div>
+          <div class="poi-turn-text">Turn right at junction — sign for <strong>'Westport Harbour'</strong>. Follow the water's edge into town.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10: Westport Town -->
+  <div class="poi">
+    <img class="poi-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Westport_-_geograph.org.uk_-_1532044.jpg/1280px-Westport_-_geograph.org.uk_-_1532044.jpg" alt="Westport town centre" onerror="this.style.display='none'">
+    <div class="poi-body">
+      <div class="poi-km">Miles 27.5–28.9 · Finish</div>
+      <div class="poi-title">Westport — Georgia on the Atlantic</div>
+      <div class="badges">
+        <span class="badge badge-elev">📉 Flat, 20–16 ft</span>
+        <span class="badge badge-road">🛣️ Town streets</span>
+        <span class="badge badge-traffic moderate">🚗 Moderate — town traffic</span>
+      </div>
+      <div class="poi-text">
+        <p>Westport was laid out around <strong>1780 by architect James Wyatt</strong> for the 1st Marquess of Sligo — one of the few planned Georgian towns in Ireland, and one of the most successful. The <strong>Octagon</strong> at the town's heart, the tree-lined <strong>Mall</strong> running along the Carrowbeg River, and the consistent Georgian streetscape create a handsome, lively town quite unlike anything you've passed through on this tour. It's a proper town with great food, real pubs, and an energy that feels earned after three days of remote riding.</p>
+        <p>You finish at the <strong>Glendenning Monument</strong> in the town centre — a tall column adjacent to the Octagon. Congratulations: you've covered the most dramatic and remote stretch of the entire Wild Atlantic Way tour.</p>
+        <p>Your accommodation is <strong>Rosmo House B&amp;B, Rosbeg</strong> — a short distance south of the town centre toward the Quay area. From the Octagon, follow signs toward Westport Quay / Rosbeg; it's approximately 5–10 minutes by bike. Check Google Maps for the final approach.</p>
+        <p><strong>Westport House</strong> (20 minutes' walk from centre) is well worth seeing — a Georgian mansion built in 1730 on the ruins of Grace O'Malley's castle, still in private hands, with tours available. The manicured gardens overlook Clew Bay. Entry fee applies.</p>
+      </div>
+      <div class="poi-turns">
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 27.5</div>
+          <div class="poi-turn-action red">↖ BEAR LEFT</div>
+          <div class="poi-turn-text">Entering Westport — follow the road as it bears left into town.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 27.9</div>
+          <div class="poi-turn-action red">↗ BEAR RIGHT</div>
+          <div class="poi-turn-text">Bear right just beyond the <strong>row of bars and restaurants</strong> as the road climbs slightly.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 28.6</div>
+          <div class="poi-turn-action grey">↑ STRAIGHT ON</div>
+          <div class="poi-turn-text">Straight on at the junction — now descending toward the town centre.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">mi 28.9</div>
+          <div class="poi-turn-action grey">🏁 FINISH</div>
+          <div class="poi-turn-text"><strong>Glendenning Monument</strong>, centre of Westport — adjacent to the Octagon.</div>
+        </div>
+        <div class="poi-turn-row">
+          <div class="poi-turn-mi">+0.5 mi</div>
+          <div class="poi-turn-action red">🏠 YOUR B&B</div>
+          <div class="poi-turn-text"><strong>Rosmo House, Rosbeg</strong> — from the Octagon, head south toward Westport Quay following signs for 'Rosbeg'. Your B&amp;B is a short ride from the town centre. Check Google Maps for the final approach: search "Rosmo House Westport".</div>
+        </div>
+      </div>
+      <!-- SOL RIO RESERVATION CARD -->
+      <div style="background:white; border:2px solid #2d5a4a; border-radius:10px; padding:18px 20px; margin:12px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid #eee; padding-bottom:12px;">
+          <div style="font-size:1.6em;">🍽️</div>
+          <div>
+            <div style="font-family:sans-serif; font-weight:800; font-size:1.1em; color:#1a3a4a;">Sol Rio — Dinner Reservation Confirmed</div>
+            <div style="font-family:sans-serif; font-size:0.8em; color:#888;">Bridge Street, Westport · Modern Irish cuisine</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-family:sans-serif; font-size:0.88em;">
+          <div style="background:#f4f0eb; border-radius:6px; padding:8px 12px;">
+            <div style="color:#888; font-size:0.75em; text-transform:uppercase; letter-spacing:0.5px;">Date</div>
+            <div style="font-weight:700; color:#1a3a4a; margin-top:2px;">Thursday, 11 June 2026</div>
+          </div>
+          <div style="background:#f4f0eb; border-radius:6px; padding:8px 12px;">
+            <div style="color:#888; font-size:0.75em; text-transform:uppercase; letter-spacing:0.5px;">Time</div>
+            <div style="font-weight:700; color:#1a3a4a; margin-top:2px;">7:00 PM</div>
+          </div>
+          <div style="background:#f4f0eb; border-radius:6px; padding:8px 12px;">
+            <div style="color:#888; font-size:0.75em; text-transform:uppercase; letter-spacing:0.5px;">Party Size</div>
+            <div style="font-weight:700; color:#1a3a4a; margin-top:2px;">2 people</div>
+          </div>
+          <div style="background:#f4f0eb; border-radius:6px; padding:8px 12px;">
+            <div style="color:#888; font-size:0.75em; text-transform:uppercase; letter-spacing:0.5px;">Reference</div>
+            <div style="font-weight:700; color:#1a3a4a; margin-top:2px; letter-spacing:1px;">BFFPC6TY</div>
+          </div>
+        </div>
+        <div style="margin-top:10px; font-family:sans-serif; font-size:0.8em; color:#666; border-top:1px solid #eee; padding-top:10px;">
+          Booked under <strong>Gouri Mishra</strong> · 510-378-3187 · gouri.mishra@gmail.com
+        </div>
+      </div>
+
+      <div class="food-card">
+        <h4>🍽️ Other Eating Options in Westport</h4>
+        <p><strong>An Port Mór</strong> (Brewery Place) — the tour operator's own recommendation. Chef Frankie Mallon's intimate, acclaimed restaurant; modern Irish cooking, locally sourced. Good vegetarian options.</p>
+        <p><strong>The Pantry &amp; Corkscrew</strong> (The Octagon) — Westport institution; café and wine bar with reliably good vegetarian dishes, soups, salads, cheese plates.</p>
+        <p><strong>SuperValu &amp; Tesco</strong> — both in Westport town for restocking.</p>
+        <span class="bathroom-note">🚻 Public toilets at the Octagon, town centre</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS GRID -->
+  <div class="section-header">
+    <h2>Practical Tips</h2>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <h4>🎒 Luggage Transfer</h4>
+      <p>Bags collected from Leenane Hotel at 9am and delivered to <strong>Rosmo House, Rosbeg</strong> by 5pm. Have bags ready before you head out.</p>
+    </div>
+    <div class="tip-card">
+      <h4>📵 Download Offline Maps</h4>
+      <p>No phone signal through Glenamurra Valley (miles 9–14). Download Google Maps, Maps.me, or Komoot offline before leaving Leenane the night before.</p>
+    </div>
+    <div class="tip-card">
+      <h4>⚠️ Sheeffry Pass Descent</h4>
+      <p>Loose gravel and blind corners for several miles after the summit (mi 14.2). Feather your brakes, control your speed. Don't let gravity take charge through the bends.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🛤️ Bumpy Track at mi 21.8</h4>
+      <p>Short vehicle track (0.4 mi) at Aghagower before rejoining tarmac. Take it easy — walk if needed. This section is rough but brief.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🚗 Heavy Traffic Junction</h4>
+      <p>At mi 22.7, you join the main Westport road where traffic is "heavy and fast moving." Look both ways carefully. You're only on it for ~300 metres before turning off.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🌦️ Weather on the Pass</h4>
+      <p>Sheeffry Pass and Glenamurra are exposed. Even on a fine June day, the pass can be cold and windy. Keep a windproof layer accessible — not buried in your bag.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🎵 Matt Molloy's Pub</h4>
+      <p>Owned by The Chieftains flautist. One of Ireland's most celebrated trad music pubs — live sessions most summer evenings. Bridge Street, Westport town centre.</p>
+    </div>
+    <div class="tip-card">
+      <h4>🏰 Westport House</h4>
+      <p>Built 1730 on the ruins of Grace O'Malley's castle. Georgian mansion with guided tours and gardens. A 20-min walk from the Octagon. Open daily in summer; entry fee applies.</p>
+    </div>
+  </div>
+
+  <p style="text-align:center; margin-top:40px; font-style:italic; color:#888; font-size:0.88em;">
+    Day 4 is the wildest and most remote stretch of the tour. Westport more than rewards the effort.
+  </p>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const milesData = [0, 2.2, 2.6, 6.6, 8.1, 8.9, 9.1, 13.0, 13.7, 14.2, 17.6, 21.6, 22.7, 24.5, 25.4, 25.8, 27.5, 28.9];
+const feetData  = [14, 20, 30, 50, 60, 50, 55, 330, 520, 650, 200, 130, 100, 85, 55, 35, 20, 16];
+
+const landmarks = {
+  0:  'Leenane',
+  2:  'Aasleagh\nFalls',
+  4:  'Delphi',
+  5:  'Doo\nLough',
+  7:  'Tawnyard\nLough',
+  8:  'Viewpoint',
+  9:  'Sheeffry\nPass 650ft',
+  10: 'Drummin',
+  14: 'Croagh\nPatrick',
+  15: 'Harbour',
+  17: 'Westport'
+};
+
+const ctx = document.getElementById('elevChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: milesData.map(m => m.toFixed(1) + ' mi'),
+    datasets: [{
+      data: feetData,
+      fill: true,
+      backgroundColor: 'rgba(45,90,74,0.15)',
+      borderColor: '#2d5a4a',
+      borderWidth: 2.5,
+      pointRadius: milesData.map((_, i) => landmarks[i] ? 5 : 2),
+      pointBackgroundColor: milesData.map((_, i) => landmarks[i] ? '#1a3a4a' : '#2d5a4a'),
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => `${ctx.parsed.y} ft`,
+          title: ctx => {
+            const i = ctx[0].dataIndex;
+            const label = landmarks[i] ? landmarks[i].replace('\n', ' ') + ' — ' : '';
+            return label + milesData[i].toFixed(1) + ' mi';
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          maxTicksLimit: 12,
+          font: { size: 10 },
+          callback: function(val, index) {
+            if (landmarks[index]) return milesData[index].toFixed(1) + ' mi';
+            return (index % 3 === 0) ? milesData[index].toFixed(1) + ' mi' : '';
+          }
+        },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      y: {
+        title: { display: true, text: 'Elevation (ft)', font: { size: 11 } },
+        min: 0, max: 720,
+        ticks: { font: { size: 10 }, callback: v => v + ' ft' },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

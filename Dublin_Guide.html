@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dublin Guide — June 2026</title>
+<style>
+  :root {
+    --dark: #1a3a4a;
+    --green: #2d5a4a;
+    --bg: #f4f0eb;
+    --card: #ffffff;
+    --text: #2c2c2c;
+    --warm: #8b5e14;
+    --navy: #1a2e4a;
+    --gold: #c9a84c;
+    --red: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--text); }
+
+  /* STICKY NAV */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--dark); display: flex; border-bottom: 3px solid var(--gold);
+  }
+  .nav-tab {
+    flex: 1; padding: 14px 10px; text-align: center; cursor: pointer;
+    color: rgba(255,255,255,0.6); font-size: 13px; font-family: Arial, sans-serif;
+    font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+    transition: all 0.2s; border-bottom: 3px solid transparent; margin-bottom: -3px;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.9); }
+  .nav-tab.active { color: #fff; border-bottom-color: var(--gold); }
+
+  /* SECTION HERO */
+  .section-hero {
+    padding: 40px 20px 30px;
+    text-align: center;
+    color: white;
+  }
+  .hero-arrival { background: linear-gradient(135deg, #1a3a4a 0%, #2c5282 100%); }
+  .hero-departure { background: linear-gradient(135deg, #2d5a4a 0%, #1a3a4a 100%); }
+  .hero-eyebrow {
+    font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+  }
+  .hero-title { font-size: 28px; font-weight: normal; margin-bottom: 6px; }
+  .hero-sub { font-size: 15px; opacity: 0.8; }
+
+  /* DAY TIMELINE BOX */
+  .timeline-box {
+    background: var(--dark); color: white; margin: 20px 16px;
+    border-radius: 10px; padding: 18px 20px;
+  }
+  .timeline-box h3 {
+    font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
+  }
+  .tl-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .tl-time {
+    font-family: Arial, sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--gold); min-width: 58px; padding-top: 1px;
+  }
+  .tl-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .tl-text { font-size: 13px; line-height: 1.5; }
+  .tl-text strong { color: #fff; }
+  .tl-text span { color: rgba(255,255,255,0.65); font-size: 12px; }
+
+  /* SECTION CONTAINER */
+  .section { padding: 0 0 40px 0; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border-radius: 10px; margin: 14px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid #f0ece6;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-icon { font-size: 20px; }
+  .card-title { font-size: 16px; font-weight: normal; color: var(--dark); }
+  .card-subtitle { font-size: 12px; font-family: Arial, sans-serif; color: #888; margin-top: 2px; }
+  .card-body { padding: 14px 18px; }
+  .card-body p { font-size: 14px; line-height: 1.7; color: #444; margin-bottom: 10px; }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  /* LOGISTICS ROWS */
+  .logi-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid #f5f2ee; font-size: 14px;
+  }
+  .logi-row:last-child { border-bottom: none; }
+  .logi-label {
+    font-family: Arial, sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase; color: #888;
+    min-width: 80px; padding-top: 2px;
+  }
+  .logi-value { color: var(--text); line-height: 1.5; }
+  .logi-value strong { color: var(--dark); }
+  .logi-value small { color: #888; font-size: 12px; display: block; margin-top: 2px; }
+
+  /* OPTION BADGE */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-family: Arial, sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.3px; margin-bottom: 4px;
+  }
+  .badge-green { background: #e8f5e9; color: #2d5a4a; }
+  .badge-blue { background: #e3f2fd; color: #1565c0; }
+  .badge-gold { background: #fff8e1; color: #8b5e14; }
+  .badge-red { background: #fdecea; color: #c0392b; }
+
+  /* ACTIVITY CARD */
+  .activity-strip {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px; border-bottom: 1px solid #f5f2ee;
+  }
+  .activity-strip:last-child { border-bottom: none; }
+  .activity-num {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--dark);
+    color: white; font-family: Arial, sans-serif; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .activity-info { flex: 1; }
+  .activity-name { font-size: 14px; font-weight: normal; color: var(--dark); }
+  .activity-desc { font-size: 12px; color: #666; margin-top: 2px; line-height: 1.4; }
+  .activity-walk { font-family: Arial, sans-serif; font-size: 11px; color: #888; }
+
+  /* RESTAURANT CARD */
+  .resto-card {
+    background: var(--card); border-radius: 10px; margin: 14px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); overflow: hidden;
+    border-left: 4px solid var(--green);
+  }
+  .resto-header { padding: 14px 18px 6px; }
+  .resto-name { font-size: 17px; color: var(--dark); margin-bottom: 4px; }
+  .resto-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-family: Arial, sans-serif; font-size: 11px; font-weight: 600; }
+  .tag-veg { background: #e8f5e9; color: #2d5a4a; }
+  .tag-fish { background: #e3f2fd; color: #1565c0; }
+  .tag-price { background: #f5f0e8; color: #8b5e14; }
+  .tag-warn { background: #fff8e1; color: #8b5e14; }
+  .resto-body { padding: 0 18px 14px; font-size: 14px; line-height: 1.7; color: #444; }
+
+  /* VEG BOX */
+  .veg-box {
+    background: #f0faf2; border-left: 4px solid #2d5a4a;
+    border-radius: 6px; padding: 12px 14px; margin: 14px 16px;
+    font-size: 13px; line-height: 1.6; color: #2d5a4a;
+  }
+  .veg-box strong { color: #1a3a2a; }
+
+  /* ALERT BOX */
+  .alert-box {
+    background: #fff8e1; border-left: 4px solid var(--gold);
+    border-radius: 6px; padding: 12px 14px; margin: 14px 16px;
+    font-size: 13px; line-height: 1.6; color: #5a4a14;
+  }
+  .alert-box strong { color: #3a2e08; }
+
+  /* INFO BOX */
+  .info-box {
+    background: #e8f4fd; border-left: 4px solid #2196f3;
+    border-radius: 6px; padding: 12px 14px; margin: 14px 16px;
+    font-size: 13px; line-height: 1.6; color: #1a4a6e;
+  }
+  .info-box strong { color: #0d2b40; }
+
+  /* SEGMENT DIVIDER */
+  .seg-divider {
+    background: linear-gradient(135deg, var(--dark) 0%, #2c4a6a 100%);
+    color: white; padding: 12px 20px; margin: 20px 0 0 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .seg-divider-icon { font-size: 18px; }
+  .seg-divider-text { font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+  .seg-divider-sub { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+
+  /* TASTE FESTIVAL CARD */
+  .festival-card {
+    background: linear-gradient(135deg, #1a3a1a 0%, #2d5a2a 100%);
+    color: white; border-radius: 10px; margin: 14px 16px; padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .festival-card h3 { font-size: 20px; font-weight: normal; margin-bottom: 4px; }
+  .festival-card .fest-sub { font-size: 13px; opacity: 0.8; margin-bottom: 14px; }
+  .fest-detail-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 13px; }
+  .fest-label { font-family: Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255,255,255,0.6); min-width: 70px; padding-top: 1px; }
+  .fest-value { color: white; line-height: 1.4; }
+
+  /* CREDIT BOX */
+  .credit-box {
+    background: #1a3a4a; color: white; border-radius: 10px;
+    margin: 14px 16px; padding: 16px 20px;
+  }
+  .credit-box h4 { font-size: 14px; color: var(--gold); margin-bottom: 10px; font-family: Arial, sans-serif; letter-spacing: 0.5px; text-transform: uppercase; font-size: 11px; }
+  .credit-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+  .credit-row:last-child { border-bottom: none; }
+  .credit-total { color: var(--gold); font-weight: bold; }
+
+  /* MAP LINK */
+  .map-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--green); font-family: Arial, sans-serif; font-size: 12px;
+    text-decoration: none; margin-top: 6px;
+  }
+  .map-link:hover { text-decoration: underline; }
+
+  /* TRANSPORT OPTIONS */
+  .transport-opt {
+    padding: 12px 0; border-bottom: 1px solid #f5f2ee; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .transport-opt:last-child { border-bottom: none; }
+  .transport-mode {
+    font-family: Arial, sans-serif; font-size: 12px; font-weight: 700;
+    color: white; background: var(--dark); padding: 3px 8px; border-radius: 4px;
+    min-width: 64px; text-align: center; flex-shrink: 0;
+  }
+  .transport-mode.recommend { background: var(--green); }
+  .transport-info { font-size: 13px; line-height: 1.5; color: #444; }
+  .transport-info strong { color: var(--dark); }
+  .transport-info .t-price { color: var(--warm); font-weight: bold; }
+
+  /* WALK OPTION CARD */
+  .walk-option {
+    border-radius: 8px; padding: 14px; margin: 10px 0;
+    border: 1px solid #e5e0d8;
+  }
+  .walk-option h4 { font-size: 14px; color: var(--dark); margin-bottom: 6px; }
+  .walk-option p { font-size: 13px; line-height: 1.6; color: #555; }
+  .walk-rec { background: #f0faf2; border-color: #a8d5b5; }
+  .walk-alt { background: #f8f8f8; }
+
+  /* HIDDEN */
+  .section-content { display: none; }
+  .section-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- BACK LINK -->
+<div style="background:#1a3a4a; padding:8px 16px;">
+  <a href="index.html" style="color:rgba(255,255,255,0.7); font-family:sans-serif; font-size:12px; text-decoration:none; letter-spacing:0.5px;">← All Guides</a>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <div class="nav-tab active" onclick="showSection('arrival')" id="tab-arrival">☀️ Arrival · Sun 7 Jun</div>
+  <div class="nav-tab" onclick="showSection('departure')" id="tab-departure">🏁 Departure · Sat–Sun 13–14 Jun</div>
+</nav>
+
+<!-- ======================================================= -->
+<!-- ARRIVAL SECTION -->
+<!-- ======================================================= -->
+<div class="section-content active" id="arrival">
+
+  <div class="section-hero hero-arrival">
+    <div class="hero-eyebrow">Dublin · Day 1</div>
+    <div class="hero-title">Arrival Day</div>
+    <div class="hero-sub">Sunday 7 June · Wren Urban Nest · City Centre</div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline-box">
+    <h3>Day at a Glance</h3>
+    <div class="tl-row">
+      <div class="tl-time">12:25</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Land at Dublin Airport</strong> <span>— terminal 1 (Aer Lingus)</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">1:15</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Aircoach to Grafton St</strong> <span>— 25–35 min, €6–8</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">2:00</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Check in · Wren Urban Nest</strong> <span>— freshen up, drop bags</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">3:00</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Trinity College · Book of Kells</strong> <span>— 5 min walk · last entry ~4:30pm · book online in advance</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">4:30</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>St. Stephen's Green walk</strong> <span>— 5 min from hotel</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">5:30</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Temple Bar + Ha'penny Bridge</strong> <span>— riverside walk, cobblestones, iconic bridge</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">6:30</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Dinner · Creative Quarter</strong> <span>— Fade Street Social or Cornucopia</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">9:00</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Early night</strong> <span>— you've been travelling ~20+ hours from Seattle</span></div>
+    </div>
+  </div>
+
+  <div class="alert-box">
+    ⏰ <strong>Monday morning:</strong> Train from Heuston Station at <strong>9:25am</strong>. Leave hotel by <strong>8:40am</strong>. Quick M&S stop at 7:45am for train food and fruits. Taxi to Heuston from Dame Street ~15 min, €12–15.
+  </div>
+
+  <!-- AIRPORT TRANSFER -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">✈️</div>
+    <div>
+      <div class="seg-divider-text">Airport to Hotel</div>
+      <div class="seg-divider-sub">Dublin Airport → Wren Urban Nest, St. Andrew's Lane</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="transport-opt">
+        <div class="transport-mode recommend">AIRCOACH</div>
+        <div class="transport-info">
+          <strong>Recommended</strong> — take the 700 or 702 to <strong>Grafton Street stop</strong>, then 5 min walk to Wren Urban Nest.
+          Runs every 10–15 min, 24/7.
+          <br><span class="t-price">€6–8 one way</span> · 25–35 min
+        </div>
+      </div>
+      <div class="transport-opt">
+        <div class="transport-mode">TAXI</div>
+        <div class="transport-info">
+          Taxi rank outside arrivals — door to door, no fuss with luggage. Ask for St. Andrew's Lane, Dublin 2.
+          <br><span class="t-price">€25–40</span> · 25–45 min depending on traffic
+        </div>
+      </div>
+      <div class="transport-opt">
+        <div class="transport-mode">DUBLIN BUS</div>
+        <div class="transport-info">
+          Cheapest option — No. 16 bus to O'Connell St. Requires exact change or Leap Card.
+          <br><span class="t-price">€2–2.60</span> · 45–70 min, more stops
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    🏨 <strong>Wren Urban Nest</strong> is on St. Andrew's Lane, Dublin 2 — one of the best locations in the city. Trinity College, Grafton Street, Temple Bar, and St. Stephen's Green are all within a 10-minute walk.
+  </div>
+
+  <!-- AFTERNOON ACTIVITIES -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🚶</div>
+    <div>
+      <div class="seg-divider-text">Afternoon Walk</div>
+      <div class="seg-divider-sub">Gentle — you've just come off a long flight</div>
+    </div>
+  </div>
+
+  <div class="alert-box">
+    🎟️ <strong>Book Trinity College in advance — do this today.</strong> The Book of Kells sells out, especially on Sundays. Book at <a href="https://www.visittrinity.ie" target="_blank" style="color:#5a4a14;">visittrinity.ie</a> for <strong>Sunday 7 June, 3:00–3:30pm slot</strong>. ~€16–20 per person.
+  </div>
+
+  <div class="card">
+    <div class="activity-strip">
+      <div class="activity-num">1</div>
+      <div class="activity-info">
+        <div class="activity-name">Trinity College · Book of Kells + Long Room</div>
+        <div class="activity-desc">5 minutes walk from Wren Urban Nest — do this first, it closes at 5pm (last entry 4:30pm). The Book of Kells is an 800AD illuminated manuscript, one of the world's great treasures. The Long Room library above it is jaw-dropping — 200,000 ancient books, barrel-vaulted oak ceiling. Allow 45–60 min inside. The cobblestone front square is free to walk through.</div>
+        <div class="activity-walk">🚶 5 min from hotel · €16–20pp · Book online in advance · ~45–60 min</div>
+      </div>
+    </div>
+    <div class="activity-strip">
+      <div class="activity-num">2</div>
+      <div class="activity-info">
+        <div class="activity-name">St. Stephen's Green</div>
+        <div class="activity-desc">Beautiful Victorian park — duck pond, fountains, manicured gardens. Lovely for a slow first walk on Irish soil. Feels very Dublin on a Sunday afternoon.</div>
+        <div class="activity-walk">🚶 5 min from Wren Urban Nest</div>
+      </div>
+    </div>
+    <div class="activity-strip">
+      <div class="activity-num">3</div>
+      <div class="activity-info">
+        <div class="activity-name">Grafton Street</div>
+        <div class="activity-desc">Dublin's main pedestrian shopping street. Street musicians, coffee shops, buzz of the city. Walk from Stephen's Green end to the top.</div>
+        <div class="activity-walk">🚶 Connects St. Stephen's Green to the city centre</div>
+      </div>
+    </div>
+    <div class="activity-strip">
+      <div class="activity-num">4</div>
+      <div class="activity-info">
+        <div class="activity-name">Temple Bar + Ha'penny Bridge</div>
+        <div class="activity-desc">Walk through Temple Bar's cobblestone streets — the iconic red pub, street art, musicians. Then cross the Ha'penny Bridge over the River Liffey. This is your "riverside" stop. The bridge is Dublin's most photographed spot.</div>
+        <div class="activity-walk">🚶 10 min from hotel · Allow 45 min</div>
+      </div>
+    </div>
+    <div class="activity-strip">
+      <div class="activity-num">5</div>
+      <div class="activity-info">
+        <div class="activity-name">Merrion Square (optional)</div>
+        <div class="activity-desc">Georgian Dublin at its finest — coloured doors, beautiful architecture. Oscar Wilde statue in the park. Very close to your departure hotel (The Dylan) too, so you'll see it again Saturday.</div>
+        <div class="activity-walk">🚶 15 min from Wren · Easy add-on if you have energy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DINNER -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🍽️</div>
+    <div>
+      <div class="seg-divider-text">Dinner · Creative Quarter</div>
+      <div class="seg-divider-sub">Fade Street &amp; Drury Street area, Dublin 2</div>
+    </div>
+  </div>
+
+  <div class="veg-box">
+    🌿 <strong>Your situation:</strong> Wife is vegetarian (eggs &amp; dairy fine). You eat fish &amp; chicken — no pork, no beef. Both restaurants below work well for you.
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-header">
+      <div class="resto-name">Fade Street Social</div>
+      <div class="resto-tags">
+        <span class="tag tag-veg">🌿 Veg options</span>
+        <span class="tag tag-fish">🐟 Fish &amp; chicken</span>
+        <span class="tag tag-price">€€€ Mid–high</span>
+      </div>
+    </div>
+    <div class="resto-body">
+      Two restaurants in one building on Fade Street (Creative Quarter). The downstairs woodfired bar has sharing plates — great atmosphere, open kitchen, lively on a Sunday evening. Upstairs is the main restaurant for a quieter sit-down. Good vegetarian sharing plates, flatbreads, and fish options. Run by chef Dylan McGrath — serious kitchen.
+      <br><br>
+      <strong>For her:</strong> Spinach flatbread, vegetarian sharing plates, good cheese selection.<br>
+      <strong>For you:</strong> Fish, chicken dishes — ask about the woodfired options.
+      <br><br>
+      <a href="https://maps.google.com/?q=Fade+Street+Social,+Dublin" target="_blank" class="map-link">📍 Fade Street, Dublin 2 →</a>
+    </div>
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-header">
+      <div class="resto-name">Cornucopia</div>
+      <div class="resto-tags">
+        <span class="tag tag-veg">🌿 100% Vegetarian</span>
+        <span class="tag tag-price">€€ Budget-friendly</span>
+      </div>
+    </div>
+    <div class="resto-body">
+      Dublin's most beloved vegetarian restaurant since 1986. On Wicklow Street, 5 min from Wren. Casual, warm, no fuss — big salad bowls, warming soups, daily specials. Your wife will be very happy here. For you — it's fully vegetarian, so good for eggs, fish-free sides, and very filling meals.
+      <br><br>
+      Best for a relaxed, affordable first night when you're jet-lagged and don't want anything complicated.
+      <br><br>
+      <a href="https://maps.google.com/?q=Cornucopia+Dublin+Wicklow+Street" target="_blank" class="map-link">📍 Wicklow Street, Dublin 2 →</a>
+    </div>
+  </div>
+
+  <!-- NEXT MORNING LOGISTICS -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🚂</div>
+    <div>
+      <div class="seg-divider-text">Monday 8 June — Train Day</div>
+      <div class="seg-divider-sub">Heuston Station → Galway → Clifden</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="logi-row">
+        <div class="logi-label">Wake up</div>
+        <div class="logi-value"><strong>7:30am</strong> <small>Early night Sunday is essential</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Breakfast</div>
+        <div class="logi-value"><strong>Quick breakfast at hotel or nearby café</strong> <small>Wren Urban Nest may serve breakfast — check on arrival</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">M&amp;S Stop</div>
+        <div class="logi-value"><strong>7:45am — Marks &amp; Spencer, Grafton Street</strong> <small>5 min walk · Buy train lunch + fruits · Opens 8am Mon — arrive right at opening</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Leave hotel</div>
+        <div class="logi-value"><strong>8:40am</strong> <small>With all luggage, taxi to Heuston from Dame Street</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Train</div>
+        <div class="logi-value"><strong>9:25am departure</strong> — Dublin Heuston → Galway Ceannt <small>~2h 15min · Arrives Galway ~11:45am</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Galway ~11:45am</div>
+        <div class="logi-value"><strong>Store luggage at Galway Coach Station</strong> <small>Explore for a few hours — Spanish Arch, Quay Street, lunch, coffee</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Transfer 4:00pm</div>
+        <div class="logi-value"><strong>Meet Macs driver at Galway Station Starbucks · 4:00pm sharp</strong> <small>📞 The Pathway Porter: +353 (0) 86 056 6212 · Bike fitting stop en route (~20–30 min) · Arrives Clifden ~5:30–6pm</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAIN FOOD -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🛍️</div>
+    <div>
+      <div class="seg-divider-text">Train Food + Fruits · M&amp;S Grafton Street</div>
+      <div class="seg-divider-sub">5 min walk from hotel · Opens 8am Monday · ~10 min shop</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🛒</div>
+      <div>
+        <div class="card-title">Marks &amp; Spencer Food Hall</div>
+        <div class="card-subtitle">Grafton Street · Best food shop near the hotel · Also good for fruits &amp; cycling snacks</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="logi-row">
+        <div class="logi-label">Train food</div>
+        <div class="logi-value"><strong>Sandwiches / wraps</strong> — M&amp;S do excellent ready-made options <small>For her: Cheese &amp; pickle, egg mayo, halloumi wraps. For you: Tuna, salmon, egg options — no pork/beef</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Fruits</div>
+        <div class="logi-value"><strong>Bananas, grapes, apple, orange</strong> <small>Good for the train + stocking up before the cycling trip starts</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Snacks</div>
+        <div class="logi-value"><strong>Nuts, yoghurt pot, juice</strong> <small>The train ride is 2h 15min — worth having something to eat</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Also stock up</div>
+        <div class="logi-value"><strong>Electrolyte tablets</strong> <small>If you didn't bring from Seattle — Boots pharmacy is also on Grafton Street</small></div>
+      </div>
+      <a href="https://maps.google.com/?q=Marks+Spencer+Grafton+Street+Dublin" target="_blank" class="map-link">📍 Grafton Street, Dublin 2 →</a>
+    </div>
+  </div>
+
+  <!-- GETTING TO HEUSTON -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🚕</div>
+    <div>
+      <div class="seg-divider-text">Getting to Heuston Station</div>
+      <div class="seg-divider-sub">From Wren Urban Nest · Leave by 8:40am</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="transport-opt">
+        <div class="transport-mode recommend">APP TAXI</div>
+        <div class="transport-info">
+          <strong>Recommended.</strong> Use <strong>Uber</strong> or <strong>Free Now</strong> (Ireland's local taxi app) — both work fine in Dublin. Just open the app Monday morning and request a pickup from St. Andrew's Lane. Shows driver coming, no haggling, easy with luggage.
+          <br><span class="t-price">€12–15</span> · ~15 min to Heuston
+        </div>
+      </div>
+      <div class="transport-opt">
+        <div class="transport-mode">STREET TAXI</div>
+        <div class="transport-info">
+          Walk 1 min to <strong>Dame Street</strong> (the main road at the bottom of St. Andrew's Lane) — taxis pass regularly. Hail one and say <em>"Heuston Station please."</em> Easy on a Monday morning.
+          <br><span class="t-price">€12–15</span> · ~15 min
+        </div>
+      </div>
+      <div class="transport-opt">
+        <div class="transport-mode">HOTEL</div>
+        <div class="transport-info">
+          Ask Wren Urban Nest reception the night before to arrange a taxi for 8:40am. Most city hotels will do this for you. Simplest option if you don't want the app.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    🗺️ <strong>Heuston Station</strong> is on the west side of Dublin city, about 3km from Wren Urban Nest. Do not confuse it with <strong>Connolly Station</strong> (also in Dublin city centre) — Connolly is for Belfast and Wexford trains. Your Galway train leaves from <strong>Heuston</strong>.
+  </div>
+
+</div>
+<!-- END ARRIVAL -->
+
+
+<!-- ======================================================= -->
+<!-- DEPARTURE SECTION -->
+<!-- ======================================================= -->
+<div class="section-content" id="departure">
+
+  <div class="section-hero hero-departure">
+    <div class="hero-eyebrow">Dublin · Final Night</div>
+    <div class="hero-title">Departure Days</div>
+    <div class="hero-sub">Saturday 13 June → Sunday 14 June · The Dylan Hotel</div>
+  </div>
+
+  <!-- BIKE COLLECTION ALERT -->
+  <div class="alert-box" style="border-left-color: #c0392b; background: #fff0f0; color: #5a1414; margin: 16px 16px 0;">
+    <strong>⚠️ Bikes — Leave in Cong Before You Depart</strong><br>
+    Lock your bikes at <strong>Ryan's River Lodge, Cong</strong> by <strong>9:00am Saturday 13 June</strong>. Macs Adventure collects them that morning. <em>Do not attempt to bring bikes to Dublin.</em>
+  </div>
+
+  <!-- TIMELINE SAT -->
+  <div class="timeline-box">
+    <h3>Saturday 13 June</h3>
+    <div class="tl-row">
+      <div class="tl-time">Afternoon</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Arrive The Dylan</strong> <span>— end of cycling tour · freshen up, rest</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">5:30pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Walk to Merrion Square</strong> <span>— 15 min on foot or short taxi</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">6:00pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Taste of Dublin opens</strong> <span>— enter via Merrion Square West Gate</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:30pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Festival ends</strong> <span>— walk 10 min to Searsons pub</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:45pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Searsons · Upper Baggot St</strong> <span>— one proper Guinness / Redbreast 12 nightcap</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">Midnight</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Walk back to The Dylan</strong> <span>— 10 min</span></div>
+    </div>
+  </div>
+
+  <div class="timeline-box" style="margin-top:0;">
+    <h3>Sunday 14 June — Flight Day</h3>
+    <div class="tl-row">
+      <div class="tl-time">8:30am</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Slow breakfast at The Dylan</strong> <span>— use your hotel credit</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:00am</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Herbert Park walk</strong> <span>— 3 min from hotel · last Irish morning</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">12:00pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Check out</strong> <span>— pack, settle up</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">12:30pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Taxi to Dublin Airport</strong> <span>— 30–40 min · €25–40</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">1:15pm</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Arrive airport · check in</strong> <span>— Aer Lingus, Terminal 1</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:25</div>
+      <div class="tl-dot"></div>
+      <div class="tl-text"><strong>Depart DUB → SEA</strong> <span>— Aer Lingus · ~9.5 hours</span></div>
+    </div>
+  </div>
+
+  <!-- TASTE OF DUBLIN -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🍴</div>
+    <div>
+      <div class="seg-divider-text">Taste of Dublin Festival</div>
+      <div class="seg-divider-sub">Merrion Square · 6:00–10:30pm</div>
+    </div>
+  </div>
+
+  <div class="festival-card">
+    <h3>Taste of Dublin 2026</h3>
+    <div class="fest-sub">Your celebration dinner — 135 miles of cycling, earned</div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Date</div>
+      <div class="fest-value">Saturday 13th June, 6:00–10:30pm</div>
+    </div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Ticket</div>
+      <div class="fest-value">Standard Entry · €35pp · Name: Gouri Mishra</div>
+    </div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Enter via</div>
+      <div class="fest-value">⬅️ Merrion Square <strong>West Gate</strong></div>
+    </div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Location</div>
+      <div class="fest-value">Merrion Square Park, Dublin 2 — 15 min walk from The Dylan</div>
+    </div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Includes</div>
+      <div class="fest-value">Entry + all demos + entertainment. Food paid separately by card at each stall.</div>
+    </div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Budget</div>
+      <div class="fest-value">~€25–40 each for food/drinks inside</div>
+    </div>
+    <div class="fest-detail-row">
+      <div class="fest-label">Add-on tip</div>
+      <div class="fest-value">Buy the <strong>2 Signature Dishes voucher (€12)</strong> — gets you 2 dishes at top restaurants worth €14</div>
+    </div>
+  </div>
+
+  <div class="veg-box">
+    🌿 <strong>Vegetarian at Taste of Dublin:</strong> Most top Dublin restaurants at the festival will have vegetarian options. When you arrive at each stall, just ask — "do you have anything vegetarian?" They're used to it. Your wife will find good options throughout.
+  </div>
+
+  <!-- SEARSONS -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🍺</div>
+    <div>
+      <div class="seg-divider-text">Nightcap · Searsons</div>
+      <div class="seg-divider-sub">Upper Baggot Street · 10 min walk from The Dylan</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🍺</div>
+      <div>
+        <div class="card-title">Searsons of Baggot Street</div>
+        <div class="card-subtitle">Est. 1845 · Traditional Dublin pub · Best Guinness in the neighbourhood</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <p>One proper pub before the trip is over. Searsons is a Victorian pub on Upper Baggot Street — not touristy, no gimmicks, real Dubliners. Art deco interior, jazz on Sundays, excellent pint.</p>
+      <div class="logi-row">
+        <div class="logi-label">Walk</div>
+        <div class="logi-value"><strong>10 min from The Dylan</strong> <small>Head up Baggot Street toward the city</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Pint</div>
+        <div class="logi-value"><strong>€6.50–7.00</strong> <small>Guinness, Smithwick's, or Murphy's</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Whiskey</div>
+        <div class="logi-value"><strong>Redbreast 12</strong> — neat, with a splash of water <small>One of Ireland's finest. Perfect end to the trip.</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Total</div>
+        <div class="logi-value"><strong>~€28–35</strong> for two (2 pints each) <small>Or €40–50 if you add a whiskey each</small></div>
+      </div>
+      <a href="https://maps.google.com/?q=Searsons+Baggot+Street+Dublin" target="_blank" class="map-link">📍 42–44 Upper Baggot Street →</a>
+    </div>
+  </div>
+
+  <!-- SUNDAY MORNING -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">🌅</div>
+    <div>
+      <div class="seg-divider-text">Sunday Morning</div>
+      <div class="seg-divider-sub">Last morning in Ireland · Flight at 15:25</div>
+    </div>
+  </div>
+
+  <!-- HOTEL CREDIT BOX -->
+  <div class="credit-box">
+    <h4>🏨 Dylan Hotel Breakfast · $100 Credit</h4>
+    <div class="credit-row">
+      <span>Full Irish Breakfast (per person)</span>
+      <span>€27</span>
+    </div>
+    <div class="credit-row">
+      <span>Two people</span>
+      <span>€54</span>
+    </div>
+    <div class="credit-row">
+      <span>$100 credit ≈</span>
+      <span>~€92–95</span>
+    </div>
+    <div class="credit-row">
+      <span class="credit-total">Remaining credit after breakfast</span>
+      <span class="credit-total">~€38–41</span>
+    </div>
+    <div style="font-size:12px; color:rgba(255,255,255,0.6); margin-top:10px;">
+      Use the remaining credit for coffees, a cocktail Saturday night at The Dylan bar, or any room extras.
+    </div>
+  </div>
+
+  <div class="veg-box">
+    🌿 <strong>Breakfast for your wife:</strong> The Dylan is a 5-star hotel — a vegetarian full Irish is standard. Eggs, grilled tomatoes, mushrooms, beans, soda bread. Just mention it when you sit down. For you: same plate, plus you can ask if they have any chicken sausage or fish option instead of pork sausages.
+  </div>
+
+  <!-- MORNING WALK -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🌳</div>
+      <div>
+        <div class="card-title">Morning Walk Options</div>
+        <div class="card-subtitle">Before check-out · No effort required</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="walk-option walk-rec">
+        <h4>⭐ Herbert Park — Recommended</h4>
+        <p>Beautiful Georgian park, 3 min walk from The Dylan. Duck pond, wide paths, Sunday morning joggers and dog walkers. Completely peaceful. Exactly what you need the morning after a long week of cycling and a late festival night. No taxi, no planning, just walk out the door.</p>
+      </div>
+      <div class="walk-option walk-alt" style="margin-top:10px;">
+        <h4>Grand Canal Walk</h4>
+        <p>10 min walk. Towpath along the canal, very Dublin, lovely in morning light. Add this on after Herbert Park if you have extra time and energy.</p>
+      </div>
+      <div class="walk-option walk-alt" style="margin-top:10px;">
+        <h4>Merrion Square</h4>
+        <p>Where you were last night for the festival! Very different in the quiet Sunday morning — Georgian terraces, Oscar Wilde statue, beautiful park. Worth a look if you're up for a longer walk (20 min from hotel).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLIGHT LOGISTICS -->
+  <div class="seg-divider">
+    <div class="seg-divider-icon">✈️</div>
+    <div>
+      <div class="seg-divider-text">Getting to the Airport</div>
+      <div class="seg-divider-sub">Allow 2.5 hours before departure · Leave by 12:30pm</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="logi-row">
+        <div class="logi-label">Check out</div>
+        <div class="logi-value"><strong>By 12:00–12:30pm</strong> <small>Ask The Dylan if you can store luggage while at breakfast/walk</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Transport</div>
+        <div class="logi-value"><strong>Taxi recommended</strong> with luggage — €25–40, 30–40 min <small>Book via Free Now app or ask hotel to call one</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Arrive airport</div>
+        <div class="logi-value"><strong>By 1:00–1:15pm</strong> <small>2+ hours before departure is right for international</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Terminal</div>
+        <div class="logi-value"><strong>Terminal 2</strong> — Aer Lingus uses T2 <small>Check your boarding pass to confirm</small></div>
+      </div>
+      <div class="logi-row">
+        <div class="logi-label">Flight</div>
+        <div class="logi-value"><strong>15:25 DUB → SEA</strong> — Aer Lingus <small>~9.5 hours · Arrive Seattle ~17:30–18:00 PST (same day)</small></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- END DEPARTURE -->
+
+<script>
+function showSection(name) {
+  document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
